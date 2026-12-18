@@ -1,0 +1,15 @@
+{
+  "name": "reelsmith",
+  "owner": {
+    "name": "DhruvarajK",
+    "url": "https://github.com/DhruvarajK"
+  },
+  "plugins": [
+    {
+      "name": "reelsmith",
+      "source": "./",
+      "description": "Reelsmith: make the video you need from a sentence. Short films with 3D characters and a real film camera, motion design, narrated 2D stories and hooked story ads, all made in code (Remotion, three.js), plus a check that measures what makes a video look AI-generated.",
+      "version": "2.0.0"
+    }
+  ]
+}

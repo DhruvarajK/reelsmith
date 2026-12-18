@@ -1,0 +1,134 @@
+{
+ "duration": 34.3,
+ "voice": {
+  "file": "narration_A.mp3",
+  "start": 0.1
+ },
+ "music": {
+  "file": "music_A.wav",
+  "gain_db": -9
+ },
+ "sfx": [
+  {
+   "file": "sfx/thud.wav",
+   "at": 0.0,
+   "gain_db": -2
+  },
+  {
+   "file": "sfx/boing.wav",
+   "at": 0.7,
+   "gain_db": -8
+  },
+  {
+   "file": "sfx/scratch.wav",
+   "at": 2.033,
+   "gain_db": -2
+  },
+  {
+   "file": "sfx/pop.wav",
+   "at": 5.033,
+   "gain_db": -6
+  },
+  {
+   "file": "sfx/pop.wav",
+   "at": 7.2,
+   "gain_db": -6
+  },
+  {
+   "file": "sfx/pop.wav",
+   "at": 10.1,
+   "gain_db": -6
+  },
+  {
+   "file": "sfx/boop.wav",
+   "at": 6.4,
+   "gain_db": 0
+  },
+  {
+   "file": "sfx/boop.wav",
+   "at": 6.633,
+   "gain_db": 0
+  },
+  {
+   "file": "sfx/boing.wav",
+   "at": 6.9,
+   "gain_db": -2
+  },
+  {
+   "file": "sfx/squeak.wav",
+   "at": 7.5,
+   "gain_db": -8
+  },
+  {
+   "file": "sfx/slide_down.wav",
+   "at": 8.533,
+   "gain_db": -6
+  },
+  {
+   "file": "sfx/crash.wav",
+   "at": 8.833,
+   "gain_db": 0
+  },
+  {
+   "file": "sfx/thud.wav",
+   "at": 10.967,
+   "gain_db": -2
+  },
+  {
+   "file": "sfx/sparkle.wav",
+   "at": 14.467,
+   "gain_db": -3
+  },
+  {
+   "file": "sfx/ding.wav",
+   "at": 14.7,
+   "gain_db": -4
+  },
+  {
+   "file": "sfx/drumroll.wav",
+   "at": 16.333,
+   "gain_db": -10
+  },
+  {
+   "file": "sfx/zip.wav",
+   "at": 16.833,
+   "gain_db": -6
+  },
+  {
+   "file": "sfx/whoosh.wav",
+   "at": 17.333,
+   "gain_db": -2
+  },
+  {
+   "file": "sfx/nom.wav",
+   "at": 19.4,
+   "gain_db": -4
+  },
+  {
+   "file": "sfx/tweet.wav",
+   "at": 23.133,
+   "gain_db": -6
+  },
+  {
+   "file": "sfx/boing.wav",
+   "at": 23.867,
+   "gain_db": -5
+  },
+  {
+   "file": "sfx/heart.wav",
+   "at": 24.4,
+   "gain_db": -6
+  },
+  {
+   "file": "sfx/swoosh_up.wav",
+   "at": 34.3,
+   "gain_db": -4
+  },
+  {
+   "file": "sfx/pop.wav",
+   "at": 30.567,
+   "gain_db": -4
+  }
+ ],
+ "sfx_bus_db": -9
+}

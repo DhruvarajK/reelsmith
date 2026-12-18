@@ -1,0 +1,58 @@
+{
+ "length": 34.3,
+ "bpm": 108,
+ "key": "D",
+ "seed": 4,
+ "sections": [
+  {
+   "from": 0.0,
+   "to": 2.033,
+   "mood": "mischief"
+  },
+  {
+   "from": 2.033,
+   "to": 4.933,
+   "mood": "stop"
+  },
+  {
+   "from": 4.933,
+   "to": 8.833,
+   "mood": "mischief"
+  },
+  {
+   "from": 8.833,
+   "to": 9.967,
+   "mood": "stop"
+  },
+  {
+   "from": 9.967,
+   "to": 12.8,
+   "mood": "mischief"
+  },
+  {
+   "from": 12.8,
+   "to": 16.133,
+   "mood": "magic"
+  },
+  {
+   "from": 16.133,
+   "to": 21.133,
+   "mood": "playful"
+  },
+  {
+   "from": 21.133,
+   "to": 26.4,
+   "mood": "warm"
+  },
+  {
+   "from": 26.4,
+   "to": 32.7,
+   "mood": "triumph"
+  },
+  {
+   "from": 32.7,
+   "to": 34.3,
+   "mood": "sting"
+  }
+ ]
+}

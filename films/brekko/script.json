@@ -1,0 +1,95 @@
+{
+ "provider": "sarvam",
+ "voice": "aditi_en_stories",
+ "model": "bulbul:v4-flash",
+ "language": "en-IN",
+ "pace": 1.0,
+ "lines": [
+  {
+   "k": "hookA",
+   "text": "This is Priya's alarm clock.",
+   "pause": 1.0,
+   "variant": "A"
+  },
+  {
+   "k": "hookA2",
+   "text": "It wasn't always this bad.",
+   "pause": 0.35,
+   "variant": "A"
+  },
+  {
+   "k": "hookB",
+   "text": "Miso. Don't you dare.",
+   "pause": 1.5,
+   "variant": "B"
+  },
+  {
+   "k": "hookB2",
+   "text": "She has a new trick every morning.",
+   "pause": 0.35,
+   "variant": "B"
+  },
+  {
+   "k": "hookC",
+   "text": "Priya has three seconds of sleep left.",
+   "pause": 1.3,
+   "variant": "C"
+  },
+  {
+   "k": "hookC2",
+   "text": "Every single morning.",
+   "pause": 0.35,
+   "variant": "C"
+  },
+  {
+   "k": "mon",
+   "text": "Monday: the paw.",
+   "pause": 0.9
+  },
+  {
+   "k": "tue",
+   "text": "Tuesday: the cup.",
+   "pause": 1.75
+  },
+  {
+   "k": "wed",
+   "text": "Wednesday: the full sit.",
+   "pause": 0.8
+  },
+  {
+   "k": "then",
+   "text": "Then Priya got Brekko.",
+   "pause": 0.35
+  },
+  {
+   "k": "serves",
+   "text": "At five sharp, it serves breakfast. All by itself.",
+   "pause": 0.5
+  },
+  {
+   "k": "miso",
+   "text": "Miso gets breakfast on time.",
+   "pause": 0.2
+  },
+  {
+   "k": "priya",
+   "text": "Priya gets her mornings back.",
+   "pause": 0.6
+  },
+  {
+   "k": "mostly",
+   "text": "Well. Mostly.",
+   "pause": 0.7
+  },
+  {
+   "k": "brand",
+   "text": "Brekko. Breakfast on time, humans asleep.",
+   "pause": 0.3
+  },
+  {
+   "k": "cta",
+   "text": "Tap to get twenty percent off.",
+   "pause": 0
+  }
+ ]
+}

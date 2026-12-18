@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "brekko-3d-studio", "runtimeExecutable": "bash", "runtimeArgs": ["-c", "cd films/brekko-3d && npx remotion studio src/index.ts --port 3123 --no-open"], "port": 3123 }
+  ]
+}

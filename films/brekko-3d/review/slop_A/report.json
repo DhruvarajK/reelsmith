@@ -1,0 +1,34 @@
+{
+ "video": "out/ad_A.mp4",
+ "seconds": 34.3,
+ "shots": [
+  4.9,
+  2.17,
+  1.77,
+  1.13,
+  2.93,
+  3.43,
+  0.5,
+  0.5,
+  2.07,
+  1.77,
+  2.73,
+  2.57,
+  7.83
+ ],
+ "flags": [
+  {
+   "what": "sound",
+   "found": "one flat level throughout (range 2.9 LU)",
+   "try": "let a quiet moment be quiet so the loud one lands"
+  }
+ ],
+ "fine": [
+  "shots: 13, 0.5-7.8 s, variation 72%",
+  "flatness: 4% perfectly even",
+  "tone: 165/255 levels in use, darkest 7, lightest 217",
+  "colour: 1% strong blue-violet",
+  "framing: 46% of shots dead centre",
+  "repeats: none"
+ ]
+}

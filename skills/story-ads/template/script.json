@@ -1,0 +1,44 @@
+{
+  "provider": "say",
+  "voice": "Samantha",
+  "pace": 1.0,
+  "lines": [
+    {
+      "k": "hookA",
+      "text": "Bean is the only one getting rained on.",
+      "pause": 0.4,
+      "variant": "A"
+    },
+    {
+      "k": "hookB",
+      "text": "Why is Bean shouting at a cloud?",
+      "pause": 0.4,
+      "variant": "B"
+    },
+    {
+      "k": "problem",
+      "text": "It rains on the coffee. It rains on the bus.",
+      "pause": 0.6
+    },
+    {
+      "k": "turn",
+      "text": "Then Bean tried YourProduct.",
+      "pause": 0.4
+    },
+    {
+      "k": "payoff",
+      "text": "Now the cloud waters the plants.",
+      "pause": 0.5
+    },
+    {
+      "k": "brand",
+      "text": "YourProduct. Mondays, handled.",
+      "pause": 0.3
+    },
+    {
+      "k": "cta",
+      "text": "Tap to try it free.",
+      "pause": 0
+    }
+  ]
+}

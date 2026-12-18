@@ -1,0 +1,31 @@
+{
+  "name": "reelsmith",
+  "version": "2.0.0",
+  "description": "Reelsmith: make the video you need from a sentence. Short films with 3D characters and a real film camera, motion design, narrated 2D stories and hooked story ads, all made in code (Remotion, three.js), plus a check that measures what makes a video look AI-generated.",
+  "author": {
+    "name": "DhruvarajK",
+    "url": "https://github.com/DhruvarajK"
+  },
+  "homepage": "https://github.com/DhruvarajK/reelsmith",
+  "repository": "https://github.com/DhruvarajK/reelsmith",
+  "license": "MIT",
+  "keywords": [
+    "animation",
+    "story",
+    "kids",
+    "remotion",
+    "elevenlabs",
+    "video",
+    "sarvam",
+    "ads",
+    "marketing",
+    "reels",
+    "shorts",
+    "motion-design",
+    "cinematic",
+    "3d",
+    "short-film",
+    "kinetic-typography",
+    "film-grain"
+  ]
+}

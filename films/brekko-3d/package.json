@@ -1,0 +1,27 @@
+{
+  "name": "brekko-3d",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A short film shot with a virtual film camera, built entirely in code (Remotion + three.js). Made with the cinematic-film skill.",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "still": "remotion still src/index.ts Film",
+    "draft": "remotion render src/index.ts Film out/draft.mp4 --codec h264 --crf 24 --scale 0.5 --props '{\"samples\":12}'",
+    "render": "remotion render src/index.ts Film out/film.mp4 --codec h264 --pixel-format yuv420p --crf 20 --x264-preset slow",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@fontsource/jost": "5.3.1",
+    "@remotion/cli": "4.0.534",
+    "@remotion/google-fonts": "^4.0.534",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "remotion": "4.0.534",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.1.8",
+    "@types/three": "0.180.0",
+    "typescript": "5.8.3"
+  }
+}

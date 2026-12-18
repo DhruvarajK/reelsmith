@@ -1,0 +1,140 @@
+[
+ {
+  "k": "intro",
+  "text": "This is Miso, a little orange cat.",
+  "s": 0.0,
+  "e": 3.168
+ },
+ {
+  "k": "treasure",
+  "text": "Miso had one treasure:",
+  "s": 3.768,
+  "e": 5.519
+ },
+ {
+  "k": "yarn",
+  "text": "a round, red ball of yarn.",
+  "s": 5.669,
+  "e": 7.875
+ },
+ {
+  "k": "evening",
+  "text": "One evening, she batted it a little too hard.",
+  "s": 8.575,
+  "e": 11.928
+ },
+ {
+  "k": "bump",
+  "text": "Bump, bump, bump!",
+  "s": 12.278,
+  "e": 14.566
+ },
+ {
+  "k": "rolled",
+  "text": "It rolled out the door, and into the garden.",
+  "s": 14.816,
+  "e": 17.699
+ },
+ {
+  "k": "chase",
+  "text": "Miso chased it past the flowers,",
+  "s": 18.199,
+  "e": 20.397
+ },
+ {
+  "k": "oak",
+  "text": "all the way to the old oak tree.",
+  "s": 20.497,
+  "e": 22.91
+ },
+ {
+  "k": "found",
+  "text": "There it was!",
+  "s": 23.41,
+  "e": 24.63
+ },
+ {
+  "k": "hug",
+  "text": "She hugged it tight.",
+  "s": 24.78,
+  "e": 26.122
+ },
+ {
+  "k": "look",
+  "text": "But then, she looked around.",
+  "s": 26.922,
+  "e": 28.865
+ },
+ {
+  "k": "dark",
+  "text": "It was dark.",
+  "s": 29.115,
+  "e": 30.161
+ },
+ {
+  "k": "which",
+  "text": "Which way was home?",
+  "s": 30.511,
+  "e": 31.748
+ },
+ {
+  "k": "ears",
+  "text": "Miso's ears went flat.",
+  "s": 32.448,
+  "e": 34.486
+ },
+ {
+  "k": "moon",
+  "text": "Then the moon came out,",
+  "s": 35.486,
+  "e": 37.032
+ },
+ {
+  "k": "saw",
+  "text": "and she saw it.",
+  "s": 37.332,
+  "e": 38.518
+ },
+ {
+  "k": "thread",
+  "text": "A long red thread, shining in the moonlight,",
+  "s": 39.118,
+  "e": 42.295
+ },
+ {
+  "k": "back",
+  "text": "all the way back home.",
+  "s": 42.395,
+  "e": 43.831
+ },
+ {
+  "k": "follow",
+  "text": "Miso followed the thread, step by step,",
+  "s": 44.531,
+  "e": 47.525
+ },
+ {
+  "k": "door",
+  "text": "right to her own front door.",
+  "s": 47.675,
+  "e": 49.516
+ },
+ {
+  "k": "night",
+  "text": "That night, she fell asleep, curled around her yarn.",
+  "s": 50.516,
+  "e": 54.714
+ },
+ {
+  "k": "smaller",
+  "text": "A little smaller now,",
+  "s": 55.214,
+  "e": 56.571
+ },
+ {
+  "k": "loved",
+  "text": "but just as loved.",
+  "s": 56.821,
+  "e": 58.447
+ }
+]

@@ -1,0 +1,149 @@
+{
+ "duration": 34.7,
+ "voice": {
+  "file": "narration_C.mp3",
+  "start": 0.1
+ },
+ "music": {
+  "file": "music_C.wav",
+  "gain_db": -9
+ },
+ "sfx": [
+  {
+   "file": "sfx/tick.wav",
+   "at": 0.0,
+   "gain_db": 0
+  },
+  {
+   "file": "sfx/tick.wav",
+   "at": 0.833,
+   "gain_db": 0
+  },
+  {
+   "file": "sfx/tick.wav",
+   "at": 1.6,
+   "gain_db": 0
+  },
+  {
+   "file": "sfx/ding.wav",
+   "at": 2.4,
+   "gain_db": -2
+  },
+  {
+   "file": "sfx/whoosh.wav",
+   "at": 2.533,
+   "gain_db": -2
+  },
+  {
+   "file": "sfx/bonk.wav",
+   "at": 2.9,
+   "gain_db": 0
+  },
+  {
+   "file": "sfx/pop.wav",
+   "at": 5.4,
+   "gain_db": -6
+  },
+  {
+   "file": "sfx/pop.wav",
+   "at": 7.6,
+   "gain_db": -6
+  },
+  {
+   "file": "sfx/pop.wav",
+   "at": 10.5,
+   "gain_db": -6
+  },
+  {
+   "file": "sfx/boop.wav",
+   "at": 6.8,
+   "gain_db": 0
+  },
+  {
+   "file": "sfx/boop.wav",
+   "at": 7.033,
+   "gain_db": 0
+  },
+  {
+   "file": "sfx/boing.wav",
+   "at": 7.3,
+   "gain_db": -2
+  },
+  {
+   "file": "sfx/squeak.wav",
+   "at": 7.9,
+   "gain_db": -8
+  },
+  {
+   "file": "sfx/slide_down.wav",
+   "at": 8.933,
+   "gain_db": -6
+  },
+  {
+   "file": "sfx/crash.wav",
+   "at": 9.233,
+   "gain_db": 0
+  },
+  {
+   "file": "sfx/thud.wav",
+   "at": 11.367,
+   "gain_db": -2
+  },
+  {
+   "file": "sfx/sparkle.wav",
+   "at": 14.867,
+   "gain_db": -3
+  },
+  {
+   "file": "sfx/ding.wav",
+   "at": 15.067,
+   "gain_db": -4
+  },
+  {
+   "file": "sfx/drumroll.wav",
+   "at": 16.7,
+   "gain_db": -10
+  },
+  {
+   "file": "sfx/zip.wav",
+   "at": 17.2,
+   "gain_db": -6
+  },
+  {
+   "file": "sfx/whoosh.wav",
+   "at": 17.7,
+   "gain_db": -2
+  },
+  {
+   "file": "sfx/nom.wav",
+   "at": 19.767,
+   "gain_db": -4
+  },
+  {
+   "file": "sfx/tweet.wav",
+   "at": 23.533,
+   "gain_db": -6
+  },
+  {
+   "file": "sfx/boing.wav",
+   "at": 24.267,
+   "gain_db": -5
+  },
+  {
+   "file": "sfx/heart.wav",
+   "at": 24.8,
+   "gain_db": -6
+  },
+  {
+   "file": "sfx/swoosh_up.wav",
+   "at": 34.7,
+   "gain_db": -4
+  },
+  {
+   "file": "sfx/pop.wav",
+   "at": 30.933,
+   "gain_db": -4
+  }
+ ],
+ "sfx_bus_db": -9
+}

@@ -1,0 +1,87 @@
+{
+  "tail_s": 1.6,
+  "voice_start_s": 0.1,
+  "beats": {
+    "a0": {
+      "A": "start"
+    },
+    "b0": {
+      "B": "start"
+    },
+    "shout": {
+      "B": "hookB+0.3"
+    },
+    "rain1": "problem+0.2",
+    "rain2": "problem+1.5",
+    "reveal": "turn+0.9",
+    "sun": "payoff+0.2",
+    "end": "brand-0.25"
+  },
+  "music": {
+    "bpm": 104,
+    "key": "C",
+    "seed": 2,
+    "gain_db": -20,
+    "sections": [
+      {
+        "from": "start",
+        "to": "turn",
+        "mood": "mischief"
+      },
+      {
+        "from": "turn",
+        "to": "payoff",
+        "mood": "magic"
+      },
+      {
+        "from": "payoff",
+        "to": "cta.e",
+        "mood": "playful"
+      },
+      {
+        "from": "cta.e",
+        "to": "end",
+        "mood": "sting"
+      }
+    ]
+  },
+  "sfx_bus_db": -18,
+  "sfx": [
+    {
+      "file": "thud",
+      "at": "a0",
+      "gain_db": -4
+    },
+    {
+      "file": "tick",
+      "at": "b0"
+    },
+    {
+      "file": "honk",
+      "at": "shout",
+      "gain_db": -6
+    },
+    {
+      "file": "bonk",
+      "at": "rain1"
+    },
+    {
+      "file": "wah",
+      "at": "rain2",
+      "gain_db": -6
+    },
+    {
+      "file": "sparkle",
+      "at": "turn.e"
+    },
+    {
+      "file": "tweet",
+      "at": "sun"
+    },
+    {
+      "file": "swoosh_up",
+      "at": "end",
+      "gain_db": -4
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+ "video": "out/film.mp4",
+ "seconds": 18.22,
+ "shots": [
+  2.7,
+  10.6,
+  4.92
+ ],
+ "flags": [],
+ "fine": [
+  "shots: 3, 2.7-10.6 s, variation 55%",
+  "flatness: 79% perfectly even",
+  "tone: 176/255 levels in use, darkest 26, lightest 251",
+  "colour: 0% strong blue-violet",
+  "framing: 67% of shots dead centre",
+  "repeats: none",
+  "sound: -16.3 LUFS, range 22.6 LU"
+ ]
+}

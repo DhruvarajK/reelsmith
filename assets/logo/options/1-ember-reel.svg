@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A1F17"/><stop offset="1" stop-color="#120D0A"/></linearGradient><linearGradient id="ember" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC75A"/><stop offset="1" stop-color="#FF5A1F"/></linearGradient><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+<mask id="holes"><rect width="512" height="512" fill="#fff"/><g fill="#000"><circle cx="256" cy="160" r="40"/><circle cx="347.3" cy="226.3" r="40"/><circle cx="312.4" cy="333.7" r="40"/><circle cx="199.6" cy="333.7" r="40"/><circle cx="164.7" cy="226.3" r="40"/><circle cx="256" cy="256" r="15"/></g></mask></defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<circle cx="256" cy="166" r="46" fill="#FF7A2B" filter="url(#glow)" opacity=".9"/>
+<g transform="translate(0 6)"><circle cx="256" cy="256" r="166" fill="#F3E6D2" mask="url(#holes)"/></g>
+<circle cx="256" cy="262" r="161" fill="none" stroke="#120D0A" stroke-opacity=".18" stroke-width="10" />
+<circle cx="256" cy="160" r="40" fill="url(#ember)" transform="translate(0 6)"/>
+<g fill="#FFB547"><circle cx="352" cy="84" r="7"/><circle cx="384" cy="118" r="5"/><circle cx="326" cy="62" r="4"/></g>
+</svg>

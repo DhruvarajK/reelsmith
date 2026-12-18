@@ -1,0 +1,46 @@
+{
+ "video": "out/ad_C.mp4",
+ "size": [
+  1080,
+  1920
+ ],
+ "fps": 30.0,
+ "length_s": 34.71,
+ "audio": true,
+ "frame0": {
+  "brightness": 103.1,
+  "detail": 4.2
+ },
+ "moving_share": 0.91,
+ "dead_stretches": [],
+ "sound": {
+  "lufs": -14.0,
+  "true_peak": -1.0,
+  "peak_first_0_3s": -2.35527,
+  "first_sound_s": 0.0,
+  "loudest_s": 13.7,
+  "loudest_lufs": -9.8,
+  "drop_before_loudest_db": 26.3,
+  "hook_title": {
+   "text": "Cats can *tell time.*",
+   "on_screen_s": 5.62,
+   "needs_s": 1.7
+  }
+ },
+ "key_frames_s": [
+  0.0,
+  0.5,
+  3.97,
+  5.82,
+  7.98,
+  10.89,
+  13.7,
+  15.62,
+  20.11,
+  22.19,
+  24.53,
+  27.5,
+  31.45
+ ],
+ "notes": []
+}

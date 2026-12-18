@@ -1,0 +1,335 @@
+{
+ "tail_s": 1.6,
+ "voice_start_s": 0.1,
+ "beats": {
+  "a0": {
+   "A": "start"
+  },
+  "aFlail": {
+   "A": "start+0.7"
+  },
+  "b0": {
+   "B": "start"
+  },
+  "c0": {
+   "C": "start"
+  },
+  "freeze": {
+   "A": "hookA.e+0.15"
+  },
+  "nudge1": {
+   "B": "hookB+0.55"
+  },
+  "nudge2": {
+   "B": "hookB+1.15"
+  },
+  "tip": {
+   "B": "hookB.e+0.1"
+  },
+  "crashB": {
+   "B": "hookB.e+0.5"
+  },
+  "sec58": {
+   "C": "hookC+0.75"
+  },
+  "sec59": {
+   "C": "hookC+1.5"
+  },
+  "five": {
+   "C": "hookC.e+0.15"
+  },
+  "launch": {
+   "C": "five+0.15"
+  },
+  "landC": {
+   "C": "five+0.5"
+  },
+  "hit": {
+   "A": "freeze",
+   "B": "crashB",
+   "C": "landC"
+  },
+  "hitEnd": {
+   "A": "mon-0.1",
+   "B": "hit+0.8",
+   "C": "hit+0.8"
+  },
+  "mon": "mon-0.15",
+  "boop1": "mon.e+0.1",
+  "boop2": "mon.e+0.35",
+  "boop3": "mon.e+0.6",
+  "grumpy": "mon.e+0.75",
+  "tue": "tue-0.15",
+  "push": "tue+0.3",
+  "fall": "tue.e+0.2",
+  "crash": "tue.e+0.5",
+  "wed": "wed-0.15",
+  "sit": "wed+0.85",
+  "mmf": "wed.e+0.1",
+  "reveal": "then+0.85",
+  "ding": "serves-0.12",
+  "pour": "serves+1.5",
+  "perk": "serves+2.0",
+  "zoom": "serves+2.5",
+  "land": "serves+2.95",
+  "nom": "miso+0.05",
+  "sunrise": "priya-0.25",
+  "hop": "mostly+0.15",
+  "plop": "mostly+0.65",
+  "end": "brand-0.25",
+  "ctaPop": "cta-0.1"
+ },
+ "music": {
+  "bpm": 108,
+  "key": "D",
+  "seed": 4,
+  "gain_db": -9,
+  "sections": [
+   {
+    "from": "start",
+    "to": "hit",
+    "mood": "mischief",
+    "variants": {
+     "B": "tense",
+     "C": "tense"
+    }
+   },
+   {
+    "from": "hit",
+    "to": "hitEnd",
+    "mood": "stop"
+   },
+   {
+    "from": "hitEnd",
+    "to": "mon-0.1",
+    "mood": "mischief"
+   },
+   {
+    "from": "mon-0.1",
+    "to": "crash",
+    "mood": "mischief"
+   },
+   {
+    "from": "crash",
+    "to": "wed-0.15",
+    "mood": "stop"
+   },
+   {
+    "from": "wed-0.15",
+    "to": "then-0.1",
+    "mood": "mischief"
+   },
+   {
+    "from": "then-0.1",
+    "to": "serves+1.3",
+    "mood": "magic"
+   },
+   {
+    "from": "serves+1.3",
+    "to": "priya-0.25",
+    "mood": "playful"
+   },
+   {
+    "from": "priya-0.25",
+    "to": "brand-0.3",
+    "mood": "warm"
+   },
+   {
+    "from": "brand-0.3",
+    "to": "cta.e",
+    "mood": "triumph"
+   },
+   {
+    "from": "cta.e",
+    "to": "end",
+    "mood": "sting"
+   }
+  ]
+ },
+ "sfx_bus_db": -9,
+ "sfx": [
+  {
+   "file": "thud",
+   "at": "a0",
+   "gain_db": -2
+  },
+  {
+   "file": "boing",
+   "at": "aFlail",
+   "gain_db": -8
+  },
+  {
+   "file": "tick",
+   "at": "b0",
+   "gain_db": 0
+  },
+  {
+   "file": "tick",
+   "at": "c0",
+   "gain_db": 0
+  },
+  {
+   "file": "scratch",
+   "at": "freeze",
+   "gain_db": -2
+  },
+  {
+   "file": "tick",
+   "at": "nudge1",
+   "gain_db": 0
+  },
+  {
+   "file": "squeak",
+   "at": "nudge1+0.05",
+   "gain_db": -9
+  },
+  {
+   "file": "tick",
+   "at": "nudge2",
+   "gain_db": 0
+  },
+  {
+   "file": "squeak",
+   "at": "nudge2+0.05",
+   "gain_db": -9
+  },
+  {
+   "file": "slide_down",
+   "at": "tip",
+   "gain_db": -5
+  },
+  {
+   "file": "crash",
+   "at": "crashB",
+   "gain_db": 0
+  },
+  {
+   "file": "tick",
+   "at": "sec58",
+   "gain_db": 0
+  },
+  {
+   "file": "tick",
+   "at": "sec59",
+   "gain_db": 0
+  },
+  {
+   "file": "ding",
+   "at": "five",
+   "gain_db": -2
+  },
+  {
+   "file": "whoosh",
+   "at": "launch",
+   "gain_db": -2
+  },
+  {
+   "file": "bonk",
+   "at": "landC",
+   "gain_db": 0
+  },
+  {
+   "file": "pop",
+   "at": "mon",
+   "gain_db": -6
+  },
+  {
+   "file": "pop",
+   "at": "tue",
+   "gain_db": -6
+  },
+  {
+   "file": "pop",
+   "at": "wed",
+   "gain_db": -6
+  },
+  {
+   "file": "boop",
+   "at": "boop1"
+  },
+  {
+   "file": "boop",
+   "at": "boop2"
+  },
+  {
+   "file": "boing",
+   "at": "boop3",
+   "gain_db": -2
+  },
+  {
+   "file": "squeak",
+   "at": "push",
+   "gain_db": -8
+  },
+  {
+   "file": "slide_down",
+   "at": "fall",
+   "gain_db": -6
+  },
+  {
+   "file": "crash",
+   "at": "crash",
+   "gain_db": 0
+  },
+  {
+   "file": "thud",
+   "at": "sit",
+   "gain_db": -2
+  },
+  {
+   "file": "sparkle",
+   "at": "then.e",
+   "gain_db": -3
+  },
+  {
+   "file": "ding",
+   "at": "ding",
+   "gain_db": -4
+  },
+  {
+   "file": "drumroll",
+   "at": "pour",
+   "gain_db": -10
+  },
+  {
+   "file": "zip",
+   "at": "perk",
+   "gain_db": -6
+  },
+  {
+   "file": "whoosh",
+   "at": "zoom",
+   "gain_db": -2
+  },
+  {
+   "file": "nom",
+   "at": "nom",
+   "gain_db": -4
+  },
+  {
+   "file": "tweet",
+   "at": "priya.e",
+   "gain_db": -6
+  },
+  {
+   "file": "boing",
+   "at": "hop",
+   "gain_db": -5
+  },
+  {
+   "file": "heart",
+   "at": "plop",
+   "gain_db": -6
+  },
+  {
+   "file": "swoosh_up",
+   "at": "end",
+   "gain_db": -4
+  },
+  {
+   "file": "pop",
+   "at": "ctaPop",
+   "gain_db": -4
+  }
+ ]
+}

@@ -1,0 +1,224 @@
+{
+ "A": [
+  {
+   "k": "hookA",
+   "text": "This is Priya's alarm clock.",
+   "s": 0.0,
+   "e": 1.797
+  },
+  {
+   "k": "hookA2",
+   "text": "It wasn't always this bad.",
+   "s": 2.797,
+   "e": 4.571
+  },
+  {
+   "k": "mon",
+   "text": "Monday: the paw.",
+   "s": 4.921,
+   "e": 6.19
+  },
+  {
+   "k": "tue",
+   "text": "Tuesday: the cup.",
+   "s": 7.09,
+   "e": 8.242
+  },
+  {
+   "k": "wed",
+   "text": "Wednesday: the full sit.",
+   "s": 9.992,
+   "e": 12.007
+  },
+  {
+   "k": "then",
+   "text": "Then Priya got Brekko.",
+   "s": 12.807,
+   "e": 14.371
+  },
+  {
+   "k": "serves",
+   "text": "At five sharp, it serves breakfast. All by itself.",
+   "s": 14.721,
+   "e": 18.717
+  },
+  {
+   "k": "miso",
+   "text": "Miso gets breakfast on time.",
+   "s": 19.217,
+   "e": 21.1
+  },
+  {
+   "k": "priya",
+   "text": "Priya gets her mornings back.",
+   "s": 21.3,
+   "e": 23.035
+  },
+  {
+   "k": "mostly",
+   "text": "Well. Mostly.",
+   "s": 23.635,
+   "e": 25.902
+  },
+  {
+   "k": "brand",
+   "text": "Brekko. Breakfast on time, humans asleep.",
+   "s": 26.602,
+   "e": 30.253
+  },
+  {
+   "k": "cta",
+   "text": "Tap to get twenty percent off.",
+   "s": 30.553,
+   "e": 32.593
+  }
+ ],
+ "B": [
+  {
+   "k": "hookB",
+   "text": "Miso. Don't you dare.",
+   "s": 0.0,
+   "e": 1.773
+  },
+  {
+   "k": "hookB2",
+   "text": "She has a new trick every morning.",
+   "s": 3.273,
+   "e": 5.33
+  },
+  {
+   "k": "mon",
+   "text": "Monday: the paw.",
+   "s": 5.68,
+   "e": 6.949
+  },
+  {
+   "k": "tue",
+   "text": "Tuesday: the cup.",
+   "s": 7.849,
+   "e": 9.001
+  },
+  {
+   "k": "wed",
+   "text": "Wednesday: the full sit.",
+   "s": 10.751,
+   "e": 12.767
+  },
+  {
+   "k": "then",
+   "text": "Then Priya got Brekko.",
+   "s": 13.567,
+   "e": 15.131
+  },
+  {
+   "k": "serves",
+   "text": "At five sharp, it serves breakfast. All by itself.",
+   "s": 15.481,
+   "e": 19.476
+  },
+  {
+   "k": "miso",
+   "text": "Miso gets breakfast on time.",
+   "s": 19.976,
+   "e": 21.859
+  },
+  {
+   "k": "priya",
+   "text": "Priya gets her mornings back.",
+   "s": 22.059,
+   "e": 23.795
+  },
+  {
+   "k": "mostly",
+   "text": "Well. Mostly.",
+   "s": 24.395,
+   "e": 26.662
+  },
+  {
+   "k": "brand",
+   "text": "Brekko. Breakfast on time, humans asleep.",
+   "s": 27.362,
+   "e": 31.013
+  },
+  {
+   "k": "cta",
+   "text": "Tap to get twenty percent off.",
+   "s": 31.313,
+   "e": 33.353
+  }
+ ],
+ "C": [
+  {
+   "k": "hookC",
+   "text": "Priya has three seconds of sleep left.",
+   "s": 0.0,
+   "e": 2.166
+  },
+  {
+   "k": "hookC2",
+   "text": "Every single morning.",
+   "s": 3.466,
+   "e": 4.965
+  },
+  {
+   "k": "mon",
+   "text": "Monday: the paw.",
+   "s": 5.315,
+   "e": 6.584
+  },
+  {
+   "k": "tue",
+   "text": "Tuesday: the cup.",
+   "s": 7.484,
+   "e": 8.636
+  },
+  {
+   "k": "wed",
+   "text": "Wednesday: the full sit.",
+   "s": 10.386,
+   "e": 12.401
+  },
+  {
+   "k": "then",
+   "text": "Then Priya got Brekko.",
+   "s": 13.201,
+   "e": 14.765
+  },
+  {
+   "k": "serves",
+   "text": "At five sharp, it serves breakfast. All by itself.",
+   "s": 15.115,
+   "e": 19.111
+  },
+  {
+   "k": "miso",
+   "text": "Miso gets breakfast on time.",
+   "s": 19.611,
+   "e": 21.494
+  },
+  {
+   "k": "priya",
+   "text": "Priya gets her mornings back.",
+   "s": 21.694,
+   "e": 23.429
+  },
+  {
+   "k": "mostly",
+   "text": "Well. Mostly.",
+   "s": 24.029,
+   "e": 26.296
+  },
+  {
+   "k": "brand",
+   "text": "Brekko. Breakfast on time, humans asleep.",
+   "s": 26.996,
+   "e": 30.647
+  },
+  {
+   "k": "cta",
+   "text": "Tap to get twenty percent off.",
+   "s": 30.947,
+   "e": 32.987
+  }
+ ]
+}

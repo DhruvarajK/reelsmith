@@ -1,0 +1,46 @@
+{
+ "video": "out/ad_A.mp4",
+ "size": [
+  1080,
+  1920
+ ],
+ "fps": 30.0,
+ "length_s": 34.3,
+ "audio": true,
+ "frame0": {
+  "brightness": 78.1,
+  "detail": 3.1
+ },
+ "moving_share": 1.0,
+ "dead_stretches": [],
+ "sound": {
+  "lufs": -14.0,
+  "true_peak": -1.0,
+  "peak_first_0_3s": -1.149777,
+  "first_sound_s": 0.0,
+  "loudest_s": 13.3,
+  "loudest_lufs": -9.8,
+  "drop_before_loudest_db": 41.4,
+  "hook_title": {
+   "text": "Snooze button: *not found*",
+   "on_screen_s": 5.22,
+   "needs_s": 1.7
+  }
+ },
+ "key_frames_s": [
+  0.0,
+  0.5,
+  3.3,
+  5.42,
+  7.59,
+  10.49,
+  13.31,
+  15.22,
+  19.72,
+  21.8,
+  24.14,
+  27.1,
+  31.05
+ ],
+ "notes": []
+}

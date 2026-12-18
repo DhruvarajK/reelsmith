@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Reelsmith logo options</title>
+<style>
+body{margin:0;font:15px/1.5 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;background:#f6f8fa;color:#1f2328}
+h1{font-size:22px;margin:28px 32px 4px}p.lead{margin:0 32px 20px;color:#59636e}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:20px;padding:0 32px 32px}
+.card{background:#fff;border:1px solid #d1d9e0;border-radius:12px;overflow:hidden}
+.pair{display:grid;grid-template-columns:1fr 1fr}
+.pair div{display:flex;align-items:center;justify-content:center;gap:14px;padding:22px 10px}
+.light{background:#fff}.dark{background:#0d1117}
+.card h2{font-size:16px;margin:0}.meta{padding:14px 16px;border-top:1px solid #d1d9e0}
+.meta p{margin:4px 0 0;color:#59636e;font-size:14px}
+.readme{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #d1d9e0}
+.readme div{padding:16px;text-align:center}
+.readme .dark{color:#f0f6fc}
+.readme b{display:block;font-size:22px;margin-top:6px}
+.readme span{font-size:12px;opacity:.7}
+</style></head><body>
+<h1>Reelsmith logo options</h1>
+<p class="lead">Each mark at full size and at 40 / 20 px, on GitHub's light and dark backgrounds, then as it would sit at the top of the README.</p>
+<div class="grid" id="g"></div>
+<script>
+const opts=[
+["1-ember-reel","1 · Ember Reel","A film reel where one hole glows like coal in a forge. The most instantly readable as 'film'."],
+["2-anvil","2 · Anvil","A smith's anvil with film sprocket holes along its face, sparks flying where the hammer lands. Leans hardest on 'smith'."],
+["3-filmstrip-r","3 · Filmstrip R","A monogram: the stem of the R is a strip of film. Works as a letter mark and stays crisp small."],
+["4-forged-play","4 · Forged Play","A play button with sprocket holes, throwing off sparks. Reads as 'video' first, bright and app-like."],
+["5-aperture","5 · Aperture","A camera iris with a glowing ember at its centre: the lens and the forge in one shape."],
+["6-spark-frame","6 · Spark Frame","One 35 mm frame with a spark inside, on a cream badge. Calmer and lighter than the others."]];
+g.innerHTML=opts.map(([f,n,d])=>`<div class="card"><div class="pair">
+<div class="light"><img src="${f}.svg" width="120"><img src="${f}.svg" width="40"><img src="${f}.svg" width="20"></div>
+<div class="dark"><img src="${f}.svg" width="120"><img src="${f}.svg" width="40"><img src="${f}.svg" width="20"></div></div>
+<div class="meta"><h2>${n}</h2><p>${d}</p></div>
+<div class="readme"><div class="light"><img src="${f}.svg" width="72"><b>Reelsmith</b><span>films, motion design and story ads, made in code</span></div>
+<div class="dark"><img src="${f}.svg" width="72"><b>Reelsmith</b><span>films, motion design and story ads, made in code</span></div></div></div>`).join("");
+</script></body></html>

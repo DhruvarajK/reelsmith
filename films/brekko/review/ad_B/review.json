@@ -1,0 +1,46 @@
+{
+ "video": "out/ad_B.mp4",
+ "size": [
+  1080,
+  1920
+ ],
+ "fps": 30.0,
+ "length_s": 35.07,
+ "audio": true,
+ "frame0": {
+  "brightness": 106.1,
+  "detail": 3.5
+ },
+ "moving_share": 0.92,
+ "dead_stretches": [],
+ "sound": {
+  "lufs": -14.2,
+  "true_peak": -1.9,
+  "peak_first_0_3s": -4.312349,
+  "first_sound_s": 0.0,
+  "loudest_s": 22.2,
+  "loudest_lufs": -10.1,
+  "drop_before_loudest_db": 11.6,
+  "hook_title": {
+   "text": "She's staring at *you.*",
+   "on_screen_s": 5.98,
+   "needs_s": 1.7
+  }
+ },
+ "key_frames_s": [
+  0.0,
+  0.5,
+  3.77,
+  6.18,
+  8.35,
+  11.25,
+  14.07,
+  15.98,
+  20.48,
+  22.56,
+  24.89,
+  27.86,
+  31.81
+ ],
+ "notes": []
+}
