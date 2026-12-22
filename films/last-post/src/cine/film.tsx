@@ -4,6 +4,7 @@ import * as THREE from "three";
 import type { Lens } from "./camera";
 import { Look, LOOKS } from "./look";
 import { hash, V3 } from "./math";
+import { SCATTER } from "./surface";
 
 // THE FILM CAMERA.
 // Every frame is the average of many exposures. Between exposures the camera moves across the lens
@@ -21,6 +22,7 @@ export type Stage = {
   // Air. density per metre (0.004 clear · 0.02 misty · 0.08 smoke). Needs a light inside it to show.
   haze?: { density: number; far?: number; forward?: number };
   look?: Partial<Look>; // per-shot changes, normally only exposure
+  samples?: number; // exposures per frame for this shot. 24 is the default; 64 for heavy blur or fast action
 };
 export type Build = () => Promise<Stage> | Stage;
 
@@ -78,7 +80,7 @@ const order = (n: number, seed: number) => {
 };
 const GOLDEN = Math.PI * (3 - Math.sqrt(5));
 const pattern = (n: number) => {
-  const o = [1, 2, 3, 4, 5, 6].map((s) => order(n, s));
+  const o = [1, 2, 3, 4, 5, 6, 7].map((s) => order(n, s));
   const disk = (k: number, i: number): [number, number] => {
     const j = o[k][i], r = Math.sqrt((j + 0.5) / n);
     return [r * Math.cos(j * GOLDEN), r * Math.sin(j * GOLDEN)];
@@ -87,11 +89,27 @@ const pattern = (n: number) => {
     const j = o[2][i], y = (j + 0.5) / n, r = Math.sqrt(1 - y * y), a = j * GOLDEN;
     const b = o[3][i], by = 1 - (2 * (b + 0.5)) / n, br = Math.sqrt(1 - by * by);
     return {
-      lens: disk(0, i), px: disk(1, i), time: (o[4][i] + 0.5) / n, depth: (o[5][i] + 0.5) / n,
+      lens: disk(0, i), px: disk(1, i), time: (o[4][i] + 0.5) / n, depth: (o[5][i] + 0.5) / n, skin: (o[6][i] + 0.5) / n,
       sky: [r * Math.cos(a), y, r * Math.sin(a)] as V3,
       ball: [br * Math.cos(b * GOLDEN), by, br * Math.sin(b * GOLDEN)] as V3,
     };
   });
+};
+
+// Air is drawn as SLABS thin sheets per exposure. A sheet cuts every body it passes through along a hard
+// outline, so there must be enough of them (96+ a frame) for each cut to be too faint to see.
+const SLABS = 4; // each one more costs about 7% of the frame time
+const slabs = () => {
+  const g = new THREE.BufferGeometry(), pos: number[] = [], nor: number[] = [], slab: number[] = [], idx: number[] = [];
+  for (let k = 0; k < SLABS; k++) {
+    for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { pos.push(x, y, 0); nor.push(0, 0, 1); slab.push(k); }
+    idx.push(4 * k, 4 * k + 1, 4 * k + 2, 4 * k, 4 * k + 2, 4 * k + 3);
+  }
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute("slab", new THREE.Float32BufferAttribute(slab, 1));
+  g.setIndex(idx);
+  return g;
 };
 
 const QUAD_VS = "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }";
@@ -154,7 +172,8 @@ class FilmCamera {
   add: THREE.ShaderMaterial; down: THREE.ShaderMaterial; finish: THREE.ShaderMaterial;
   skyLight = new THREE.DirectionalLight(0xffffff, 1);
   bounce = new THREE.HemisphereLight(0x000000, 0x000000, 1);
-  air: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshLambertMaterial>;
+  air: THREE.Mesh<THREE.BufferGeometry, THREE.MeshLambertMaterial>;
+  airU = { uSlice: { value: new THREE.Vector2() }, uAir: { value: new THREE.Vector3() }, uHalf: { value: new THREE.Vector2() } };
   lights: { l: THREE.Light; base: THREE.Vector3 }[] = [];
 
   constructor(canvas: HTMLCanvasElement, public w: number, public h: number, public stage: Stage) {
@@ -210,15 +229,26 @@ class FilmCamera {
     scene.add(this.skyLight, this.skyLight.target, this.bounce);
     scene.children.unshift(scene.children.splice(scene.children.indexOf(this.skyLight), 1)[0]); // first = index 0, see above
 
-    // one sheet of air, placed at a different depth in every exposure
+    // the air, at different depths in every exposure (see SLABS)
     const m = new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
     const fwd = (stage.haze?.forward ?? 0.55).toFixed(3);
     m.onBeforeCompile = (s) => {
-      s.fragmentShader = s.fragmentShader.replace("#include <lights_lambert_pars_fragment>", THREE.ShaderChunk.lights_lambert_pars_fragment.replace(
+      Object.assign(s.uniforms, this.airU);
+      // uSlice: this exposure's share of the depth (start, size) · uAir: nearest, reach, density · uHalf: half the view at 1 m
+      s.vertexShader = s.vertexShader
+        .replace("#include <common>", "#include <common>\nattribute float slab; uniform vec2 uSlice, uHalf; uniform vec3 uAir; varying float vGain;")
+        .replace("#include <begin_vertex>", `float u = uSlice.x + uSlice.y * (slab + .5) / ${SLABS}.; float d = uAir.x + u * u * uAir.y;
+          vec3 transformed = vec3(position.xy * (uHalf * d * 1.3 + .5), -d);
+          vGain = uAir.z * 2. * u * uAir.y * .25 / ${SLABS}. * exp(-uAir.z * d);`);
+      s.fragmentShader = s.fragmentShader
+        .replace("#include <common>", "#include <common>\nvarying float vGain;")
+        .replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb *= vGain;")
+        .replace("#include <lights_lambert_pars_fragment>", THREE.ShaderChunk.lights_lambert_pars_fragment.replace(
         "float dotNL = saturate( dot( geometryNormal, directLight.direction ) );",
         `float hg = ${fwd}; float dotNL = (1. - hg*hg) / pow(1. + hg*hg + 2.*hg*dot(geometryViewDir, directLight.direction), 1.5);`));
     };
-    this.air = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m);
+    this.air = new THREE.Mesh(slabs(), m);
+    this.air.frustumCulled = false;
     this.air.receiveShadow = true;
     this.air.renderOrder = 999;
     this.air.visible = !!stage.haze;
@@ -248,7 +278,8 @@ class FilmCamera {
     this.add.uniforms.t.value = this.one.texture;
     this.add.uniforms.w.value = 1 / samples;
     const right = new THREE.Vector3(), up = new THREE.Vector3(), fwd = new THREE.Vector3(), pos = new THREE.Vector3();
-    for (const s of pts) {
+    const thru = Math.round(samples / 4); // exposures that look through thin skin
+    pts.forEach((s, i) => {
       const ti = t + (s.time * shutter) / 360 / fps;
       stage.update(ti);
       const l = stage.lens(ti), look3 = l.look;
@@ -280,21 +311,23 @@ class FilmCamera {
         const at = (li.userData.at as THREE.Vector3 | undefined) ?? base, z = li.userData.size as number;
         li.position.set(at.x + s.ball[0] * z, at.y + s.ball[1] * z, at.z + s.ball[2] * z);
       }
+      SCATTER.uScat.value.set(s.ball[2], s.ball[0], s.ball[1], s.skin);
+      SCATTER.uBled.value.set(0.82 + 0.36 * s.skin, 1.05 - 0.1 * s.skin, 1.1 - 0.2 * s.skin);
+      SCATTER.uThin.value.set(...((i < thru ? [0, samples / thru] : [samples / (samples - thru), 0]) as [number, number]));
       if (haze) {
-        const reach = haze.far ?? 30, d = near * 2 + s.depth * s.depth * reach, dd = 2 * s.depth * reach; // more sheets close by
-        const f = 1.3 * (d / near);
-        this.air.position.copy(pos).addScaledVector(fwd, d);
+        const U = this.airU;
+        U.uSlice.value.set(s.depth - 0.5 / samples, 1 / samples);
+        U.uAir.value.set(near * 2, haze.far ?? 30, haze.density); // more sheets close by
+        U.uHalf.value.set(hw / near, hh / near);
+        this.air.position.copy(pos);
         this.air.quaternion.copy(cam.quaternion);
-        this.air.scale.set(hw * 2 * f + 1, hh * 2 * f + 1, 1);
-        this.air.material.opacity = 1;
-        this.air.material.color.setScalar(haze.density * dd * 0.25 * Math.exp(-haze.density * d));
       }
       R.setRenderTarget(this.one);
       R.render(scene, cam);
       R.autoClear = false;
       this.blit(this.add, this.sum);
       R.autoClear = true;
-    }
+    });
     // light spreading in the lens and the film base
     const step = (src: THREE.Texture, w: number, h: number, to: THREE.WebGLRenderTarget, up: THREE.Texture | null, m: number) => {
       const u = this.down.uniforms;
@@ -327,8 +360,8 @@ export const Shot: React.FC<{ build: Build; look?: Look; start?: number; samples
   const cam = useRef<FilmCamera | null>(null);
   const latest = useRef(0);
   latest.current = frame;
-  const n = (getInputProps().samples as number | undefined) ?? samples ?? (getRemotionEnvironment().isRendering ? 64 : 6);
-  const draw = (f: number) => cam.current?.shoot(start + (f / fps) * speed, fps / speed, n, f, { ...look, ...cam.current.stage.look, exposure: look.exposure + (cam.current.stage.look?.exposure ?? 0) });
+  const n = (stage: Stage) => (getInputProps().samples as number | undefined) ?? (getRemotionEnvironment().isRendering ? samples ?? stage.samples ?? 24 : 6);
+  const draw = (f: number) => cam.current?.shoot(start + (f / fps) * speed, fps / speed, n(cam.current.stage), f, { ...look, ...cam.current.stage.look, exposure: look.exposure + (cam.current.stage.look?.exposure ?? 0) });
   useLayoutEffect(() => {
     const h = delayRender("Building the set");
     let gone = false;

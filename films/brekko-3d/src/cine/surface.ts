@@ -12,6 +12,28 @@ float n_v(vec3 x){ vec3 i = floor(x), f = fract(x); f = f*f*(3.-2.*f);
 float n_f(vec3 p){ return .5*n_v(p) + .25*n_v(p*2.03+7.1) + .15*n_v(p*4.1+3.7) + .1*n_v(p*8.3+1.3); }
 `;
 
+// Light does not stop at skin: it goes in, spreads a few millimetres and comes out redder. The film camera
+// looks up each exposure's shadow from a slightly different spot under the skin and tints it by how far it
+// went, so shadow edges on faces go soft and red. A quarter of the exposures look THROUGH thin parts (ears).
+export const SCATTER = {
+  uScat: { value: new THREE.Vector4() }, // direction, and how far this exposure's light travelled 0..1
+  uBled: { value: new THREE.Vector3(1, 1, 1) }, // what survives that far
+  uThin: { value: new THREE.Vector2(1, 0) }, // weight of front light, and of light through thin parts
+};
+const scatterVertex = /* glsl */ `
+  #ifdef USE_SHADOWMAP
+  { vec3 wn = inverseTransformDirection(transformedNormal, viewMatrix); vThin = thin.x;
+    worldPosition.xyz += uThin.y > 0. && thin.x > .05 ? -wn * (thin.y + .006) : (wn + uScat.xyz * .7) * uScat.w * .009; }
+  #endif
+  #include <shadowmap_vertex>`;
+const scatterLight = (chunk: string) => chunk
+  .replace("vec3 irradiance = dotNL * directLight.color;", `float thinHere = step(.05, vThin), front = mix(1., uThin.x, thinHere);
+    vec3 irradiance = dotNL * front * directLight.color;
+    float facing = dot(geometryNormal, directLight.direction); vec3 wr = vec3(.18, .08, .05);
+    vec3 under = clamp((facing + wr) / ((1. + wr) * (1. + .5 * wr)), 0., 1.) * front * mix(vec3(1.), uBled, uShine)
+      + thinHere * uThin.y * vThin * saturate(.2 - .8 * facing) * vec3(1., .25, .1);`)
+  .replace("reflectedLight.directDiffuse += irradiance *", "reflectedLight.directDiffuse += under * directLight.color *");
+
 export type SurfaceSpec = {
   color: THREE.ColorRepresentation;
   second?: THREE.ColorRepresentation; // the colour it drifts toward in patches (wear, stain, grain)
@@ -26,6 +48,7 @@ export type SurfaceSpec = {
   glow?: THREE.ColorRepresentation;
   glowPower?: number;
   vertexColors?: boolean; // set for you by sculpt()
+  scatter?: boolean; // light spreads under the surface: skin, wax
 };
 
 export const surface = (s: SurfaceSpec) => {
@@ -72,14 +95,29 @@ export const surface = (s: SurfaceSpec) => {
           normal = normalize(abs(det) * normal - gr);
         }`);
   };
-  m.customProgramCacheKey = () => "surface-v1";
+  if (s.scatter) {
+    const base = m.onBeforeCompile;
+    m.onBeforeCompile = (sh, r) => {
+      base.call(m, sh, r);
+      Object.assign(sh.uniforms, SCATTER);
+      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec2 thin; varying float vThin; uniform vec4 uScat; uniform vec2 uThin;")
+        .replace("#include <shadowmap_vertex>", scatterVertex);
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vThin; uniform vec3 uBled; uniform vec2 uThin;")
+        .replace("#include <lights_physical_pars_fragment>", scatterLight(THREE.ShaderChunk.lights_physical_pars_fragment))
+        .replace("#include <lights_physical_fragment>", `#include <lights_physical_fragment>
+          float deep = smoothstep(.004, .03, max(diffuseColor.r, diffuseColor.g)); // the inside of a mouth reflects no sky
+          material.specularColor *= deep; material.specularF90 *= deep; material.sheenColor *= deep;`)
+        .replace("diffuseColor.rgb * .6 : uSecond", "diffuseColor.rgb * vec3(.86, .6, .54) : uSecond"); // blotches are blood, not dirt
+    };
+  }
+  m.customProgramCacheKey = () => (s.scatter ? "skin-v1" : "surface-v1");
   return m;
 };
 
 // Starting points. Override anything: MAT.wool("#7a2f22", { settle: { color: "#eef3ff", amount: 0.5 } })
 type O = Partial<SurfaceSpec>;
 export const MAT = {
-  skin: (color: string, o: O = {}) => surface({ color, rough: 0.52, sheen: 0.3, bump: 0.0006, size: 0.014, mottle: 0.22, ...o }),
+  skin: (color: string, o: O = {}) => surface({ color, rough: 0.5, sheen: 0.3, bump: 0.0004, size: 0.011, mottle: 0.3, scatter: true, ...o }),
   clay: (color: string, o: O = {}) => surface({ color, rough: 0.7, sheen: 0.1, bump: 0.003, size: 0.035, mottle: 0.18, ...o }),
   wool: (color: string, o: O = {}) => surface({ color, rough: 0.95, sheen: 0.8, bump: 0.0016, size: 0.009, mottle: 0.35, ...o }),
   felt: (color: string, o: O = {}) => surface({ color, rough: 1, sheen: 0.6, bump: 0.0012, size: 0.006, mottle: 0.25, ...o }),

@@ -65,8 +65,8 @@ its picture, one near-silence. Music late, sparse, or not at all. Then
 with story-animator's `voice.py` and add it as a `file` cue.
 
 ## Step 6: Render and check
-1. `npm run draft` (fast, half size) if the timing is in doubt. Then `npm run render`: about 1 second per
-   frame on an Apple M5, so 30 s of film is roughly 12 minutes. Run it in the background.
+1. `npm run draft` (fast, half size) if the timing is in doubt. Then `npm run render`: about 0.3 seconds
+   per frame on an Apple M5 (twice that in shots with `samples: 64`), so 30 s of film is roughly 3-6 minutes. Run it in the background.
 2. `python3 <film-finish skill>/scripts/slop_check.py out/film.mp4`, then look at `review/slop/shots.jpg`.
    Every flag is fixed or defended in one sentence. Do not run `finish.py`: this film is already finished in camera.
 3. Tell the user where it is, the story in one line, what you measured, the weakest shot, and that nobody

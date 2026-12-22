@@ -15,8 +15,10 @@ export type Lump = {
   r1?: number; // the limb's radius at `to`
   color?: THREE.ColorRepresentation;
   blend?: number; // how far it melts into its neighbours, in metres (default 0.04)
-  cut?: boolean; // press it IN instead (eye sockets, mouth)
+  cut?: boolean; // press it IN instead (eye sockets, mouth). With a color, the hollow is that color
+  hole?: boolean; // a cut that something else covers (the mouth), so skinAt() ignores it
   tilt?: V3; // rotate an egg, degrees
+  grip?: number; // how far away it still drags the skin when its bone moves, in metres (default about 0.03)
 };
 export type Bones = Record<string, { at: V3; parent?: string }>;
 
@@ -82,6 +84,10 @@ const smin = (a: number, b: number, k: number) => {
   return Math.min(a, b) - (h * h * h * k) / 6;
 };
 
+// The skin of a sculpted mesh as numbers: how far (x, y, z) is outside it (negative = inside), and its colour.
+export type Skin = { dist: (x: number, y: number, z: number) => number; tint: (x: number, y: number, z: number) => V3 };
+export const skinOf = (m: THREE.Mesh) => m.geometry.userData.skin as Skin;
+
 const carve = (lumps: Lump[], cell: number, boneNames: string[]) => {
   const L = lumps.map((l) => {
     const r: V3 = typeof l.r === "number" ? [l.r, l.r, l.r] : l.r;
@@ -101,11 +107,11 @@ const carve = (lumps: Lump[], cell: number, boneNames: string[]) => {
     const [rx, ry, rz] = l.r, k0 = Math.hypot(v.x / rx, v.y / ry, v.z / rz), k1 = Math.hypot(v.x / (rx * rx), v.y / (ry * ry), v.z / (rz * rz));
     return k1 < 1e-9 ? -Math.min(rx, ry, rz) : (k0 * (k0 - 1)) / k1;
   };
-  const solid = L.filter((l) => !l.cut), cuts = L.filter((l) => l.cut);
-  const field = (x: number, y: number, z: number) => {
+  const solid = L.filter((l) => !l.cut), cuts = L.filter((l) => l.cut), whole = cuts.filter((l) => !l.hole);
+  const field = (x: number, y: number, z: number, press = cuts) => {
     let d = 1e9;
     for (const l of solid) d = d === 1e9 ? dist(l, x, y, z) : smin(d, dist(l, x, y, z), l.k);
-    for (const l of cuts) d = -smin(-d, dist(l, x, y, z), l.k);
+    for (const l of press) d = -smin(-d, dist(l, x, y, z), l.k);
     return d;
   };
   const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
@@ -115,7 +121,13 @@ const carve = (lumps: Lump[], cell: number, boneNames: string[]) => {
   }
   const n = [0, 1, 2].map((a) => Math.ceil((hi[a] - lo[a]) / cell) + 1), [nx, ny, nz] = n;
   const F = new Float32Array(nx * ny * nz), id = (i: number, j: number, k: number) => i + nx * (j + ny * k);
-  for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) F[id(i, j, k)] = field(lo[0] + i * cell, lo[1] + j * cell, lo[2] + k * cell);
+  const B = cuts.length ? new Float32Array(F.length) : F; // the body before anything was pressed in
+  for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const x = lo[0] + i * cell, y = lo[1] + j * cell, z = lo[2] + k * cell, n = id(i, j, k);
+    let d = (B[n] = field(x, y, z, []));
+    for (const l of cuts) d = -smin(-d, dist(l, x, y, z), l.k);
+    F[n] = d;
+  }
   // surface nets: one point in every cell the skin passes through, joined up into quads
   const at = new Int32Array(F.length).fill(-1), pos: number[] = [], idx: number[] = [];
   for (let k = 0; k < nz - 1; k++) for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
@@ -140,18 +152,33 @@ const carve = (lumps: Lump[], cell: number, boneNames: string[]) => {
   }
   const V = pos.length / 3, nor = new Float32Array(V * 3), col = new Float32Array(V * 3), si = new Uint16Array(V * 4), sw = new Float32Array(V * 4);
   const e = cell * 0.5, soft = Math.max(0.02, cell * 1.5);
+  const thin = new Float32Array(V * 2);
+  const tint = (x: number, y: number, z: number, press = cuts): V3 => {
+    let w0 = 0;
+    const rgb: V3 = [0, 0, 0];
+    for (const l of solid) { const w = Math.exp(-Math.max(0, dist(l, x, y, z)) / (soft * 0.35)); w0 += w; rgb[0] += l.c.r * w; rgb[1] += l.c.g * w; rgb[2] += l.c.b * w; }
+    for (let a = 0; a < 3; a++) rgb[a] /= w0 || 1;
+    for (const l of press) if (l.color !== undefined) { const w = Math.exp(-Math.max(0, Math.abs(dist(l, x, y, z)) - cell * 0.25) / (cell * 0.15)); rgb[0] += (l.c.r - rgb[0]) * w; rgb[1] += (l.c.g - rgb[1]) * w; rgb[2] += (l.c.b - rgb[2]) * w; }
+    return rgb;
+  };
   for (let q = 0; q < V; q++) {
     const x = pos[q * 3], y = pos[q * 3 + 1], z = pos[q * 3 + 2];
     v.set(field(x + e, y, z) - field(x - e, y, z), field(x, y + e, z) - field(x, y - e, z), field(x, y, z + e) - field(x, y, z - e)).normalize();
     nor.set([v.x, v.y, v.z], q * 3);
-    let cw = 0;
-    const best = new Map<number, number>(), rgb = [0, 0, 0];
-    for (const l of solid) {
-      const d = dist(l, x, y, z), w = Math.exp(-Math.max(0, d) / (soft * 0.35));
-      cw += w; rgb[0] += l.c.r * w; rgb[1] += l.c.g * w; rgb[2] += l.c.b * w;
-      best.set(l.b, Math.max(best.get(l.b) ?? 0, Math.exp(-Math.max(0, d) / (soft * 1.6))));
+    // how thick the body is under this point: walk inward until out the other side
+    let deep = cell * 1.5;
+    for (; deep < 0.06; deep += cell) {
+      const i = Math.round((x - v.x * deep - lo[0]) / cell), j = Math.round((y - v.y * deep - lo[1]) / cell), k = Math.round((z - v.z * deep - lo[2]) / cell);
+      if (i < 0 || j < 0 || k < 0 || i >= nx || j >= ny || k >= nz || B[id(i, j, k)] > 0) break;
     }
-    col.set([rgb[0] / cw, rgb[1] / cw, rgb[2] / cw], q * 3);
+    const s = Math.max(0, Math.min(1, (deep - 0.014) / 0.034));
+    thin.set([1 - s * s * (3 - 2 * s), deep], q * 2);
+    const best = new Map<number, number>();
+    for (const l of solid) {
+      const d = dist(l, x, y, z);
+      best.set(l.b, Math.max(best.get(l.b) ?? 0, Math.exp(-Math.max(0, d) / (l.grip ?? soft * 1.6))));
+    }
+    col.set(tint(x, y, z), q * 3);
     const top = [...best].sort((a, b) => b[1] - a[1]).slice(0, 4), sum = top.reduce((a, b) => a + b[1], 0);
     top.forEach(([b, w], a) => { si[q * 4 + a] = b; sw[q * 4 + a] = w / sum; });
   }
@@ -161,14 +188,16 @@ const carve = (lumps: Lump[], cell: number, boneNames: string[]) => {
   g.setAttribute("color", new THREE.BufferAttribute(col, 3));
   g.setAttribute("skinIndex", new THREE.BufferAttribute(si, 4));
   g.setAttribute("skinWeight", new THREE.BufferAttribute(sw, 4));
+  g.setAttribute("thin", new THREE.BufferAttribute(thin, 2));
   g.setIndex(idx);
+  g.userData.skin = { dist: (x, y, z) => field(x, y, z, whole), tint: (x, y, z) => tint(x, y, z, whole) } satisfies Skin;
   return g;
 };
 
 // An eye that looks and blinks. look(x, y): -1..1 (x to the character's left, y up). open: 0..1.
 export const eye = (r: number, iris: THREE.ColorRepresentation, lid: THREE.Material, white: THREE.ColorRepresentation = "#e9e2d6") => {
   const g = new THREE.Group(), ball = new THREE.Group();
-  const m = new THREE.MeshPhysicalMaterial({ color: white, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.03 }), I = { value: new THREE.Color(iris) };
+  const m = new THREE.MeshPhysicalMaterial({ color: white, roughness: 0.32, specularIntensity: 0.2, clearcoat: 1, clearcoatRoughness: 0.06 }), I = { value: new THREE.Color(iris) };
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uIris = I;
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vE;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvE = position;");
@@ -181,14 +210,42 @@ export const eye = (r: number, iris: THREE.ColorRepresentation, lid: THREE.Mater
   };
   m.customProgramCacheKey = () => "eye-v1";
   ball.add(new THREE.Mesh(new THREE.SphereGeometry(r, 48, 32), m));
+  lid.side = THREE.DoubleSide;
+  // Lids are bent skins with a real edge. They meet in two corners, so the opening is an almond, not a circle.
+  const CORNER = 1.13, NA = 36, ROWS = 12, SEAM = -0.06;
   const half = (up: boolean) => {
-    const h = new THREE.Mesh(new THREE.SphereGeometry(r * 1.09, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2), lid);
-    (h.material as THREE.Material).side = THREE.DoubleSide;
-    h.castShadow = h.receiveShadow = true;
-    if (!up) h.rotation.x = Math.PI;
-    const piv = new THREE.Group();
-    piv.add(h);
-    return piv;
+    const geo = new THREE.BufferGeometry(), P = new Float32Array((NA + 1) * ROWS * 3), N = new Float32Array(P.length), idx: number[] = [], sg = up ? 1 : -1, R = r * (up ? 1.09 : 1.075);
+    for (let j = 0; j < ROWS - 1; j++) for (let i = 0; i < NA; i++) {
+      const a = j * (NA + 1) + i, b = a + 1, c = a + NA + 1, d = c + 1;
+      if (up) idx.push(a, b, d, a, d, c); else idx.push(a, d, b, a, c, d);
+    }
+    geo.setAttribute("position", new THREE.BufferAttribute(P, 3));
+    geo.setAttribute("normal", new THREE.BufferAttribute(N, 3));
+    geo.setIndex(idx);
+    const h = new THREE.Mesh(geo, lid);
+    h.castShadow = up; // light from below must still reach the eye: that glint is what keeps a face alive
+    h.frustumCulled = false;
+    let was = "";
+    // edge: how high the middle of the lid's edge sits (radians above the eye's centre)
+    return Object.assign(h, { bend(edge: number, slant: number) {
+      const k = `${edge.toFixed(4)}|${slant.toFixed(4)}`;
+      if (k === was) return;
+      was = k;
+      for (let i = 0; i <= NA; i++) {
+        const f = (i / NA - 0.5) * 4, open = Math.pow(Math.max(0, Math.cos((Math.min(Math.abs(f), CORNER) / CORNER) * (Math.PI / 2))), 0.75);
+        const e = SEAM - sg * 0.03 + (edge - SEAM) * open + slant * Math.sin(f) * open;
+        for (let j = 0; j < ROWS; j++) {
+          const u = Math.max(0, j - 2) / (ROWS - 3), el = e + sg * (j < 2 ? 0.015 * (1 - j) : 0.05 + (1.45 - sg * e) * u), rr = j === 0 ? r * 0.99 : j === 1 ? (r + R) / 2 + r * 0.01 : R;
+          const x = Math.sin(f) * Math.cos(el), y = Math.sin(el), z = Math.cos(f) * Math.cos(el), q = (j * (NA + 1) + i) * 3;
+          P.set([x * rr, y * rr, z * rr], q);
+          // the edge faces the other lid, the rest faces out
+          const w = [1.4, 0.9, 0.25][j] ?? 0, tx = -Math.sin(f) * Math.sin(el), ty = Math.cos(el), tz = -Math.cos(f) * Math.sin(el), o = j === 0 ? 0.3 : 1;
+          const nx = x * o - sg * tx * w, ny = y * o - sg * ty * w, nz = z * o - sg * tz * w, l = Math.hypot(nx, ny, nz);
+          N.set([nx / l, ny / l, nz / l], q);
+        }
+      }
+      geo.attributes.position.needsUpdate = geo.attributes.normal.needsUpdate = true;
+    } });
   };
   const top = half(true), bot = half(false);
   g.add(ball, top, bot);
@@ -198,9 +255,8 @@ export const eye = (r: number, iris: THREE.ColorRepresentation, lid: THREE.Mater
     set(lookX: number, lookY: number, open = 0.75, squint = 0, slant = 0) {
       ball.rotation.set(-lookY * 0.45, lookX * 0.6, 0);
       // the upper lid rides with the gaze, as a real one does
-      top.rotation.x = -(open * 0.95 + lookY * 0.2 * open) + 0.12;
-      top.rotation.z = (slant * Math.PI) / 180;
-      bot.rotation.x = 0.62 * Math.min(1, open * 1.3) - squint * 0.4;
+      top.bend(open * 0.95 + lookY * 0.2 * open - 0.12, (slant * Math.PI) / 180);
+      bot.bend(-0.05 - 0.57 * Math.min(1, open * 1.3) + squint * 0.4, 0);
     },
   });
 };

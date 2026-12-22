@@ -59,7 +59,7 @@ Start a new agent session after installing.
 | Python 3 | The timing and mixing helper scripts | Free |
 | Or: a Sarvam API key (`SARVAM_API_KEY`) | Narration with Bulbul v4 voices, Indian English and 10 Indian languages | Pay per character, about ₹1–2 for a 60-second story |
 
-| For 3D films: a computer with a graphics chip | About 1 second per frame on an Apple M5, so 30 seconds of film takes about 12 minutes | Free |
+| For 3D films: a computer with a graphics chip | About 0.3 seconds per frame on an Apple M5 (more in shots with heavy blur), so 30 seconds of film takes about 3-6 minutes | Free |
 | Optional: [Sculta](https://www.npmjs.com/package/sculta-3d) | Models props and vehicles for 3D films. A separate GPL tool, not included here | Free |
 
 The skill checks these at the start and tells you exactly what's missing.

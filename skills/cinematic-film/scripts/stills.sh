@@ -1,6 +1,6 @@
 #!/bin/bash
 # Look at frames without rendering the film. Bundles once, then about 5 s a frame.
-# usage (inside the project):  bash stills.sh <samples> <frame> [frame...]     24 to judge framing, 64 for the real thing
+# usage (inside the project):  bash stills.sh <samples> <frame> [frame...]     24 is what the render uses; 64 for shots that set samples: 64
 # SKIP=1 reuses the last bundle (only when no file changed).   -> out/sheet.jpg, two per row, in order
 set -e
 n=$1; shift; mkdir -p out/stills; rm -f out/stills/*.png

@@ -11,7 +11,7 @@ export const close: Build = async () => ({
 });
 ```
 `operate(t, keys)`: add a second key `{ t, pos, ... }` to move; each key states only what changes.
-`handheld(lens, t, amount)`. `focus` is a point or a distance; a second key with another focus is a rack focus.
+`handheld(lens, t, amount)`. Beside `lens` a shot may set `samples: 64` (default 24): only for big bright blur or fast action. `focus` is a point or a distance; a second key with another focus is a rack focus.
 In `story.ts`: `CUTS = [{ name, seconds, shot, start, over }]`, `FRAME` (scope, flat, 16:9, 4:5, 9:16), `LOOK`
 (natural, winter, amber, silver, sixteen, mono; override any value, e.g. `{ ...LOOKS.winter, exposure: 0.5 }`).
 
@@ -32,7 +32,8 @@ A light needs something visible as its source: `MAT.light(color, power)` on a sm
 `person({ height, head, belly, age, skin, nose, ears, cheeks, chin, eyeSize, iris, brow, hair: { color, style:
 short|bob|bun|curly|bald }, moustache, beard, top: { color, second, kind: coat|jumper }, legs, shoes, hat: { color,
 style: cap|beanie }, scarf, gloves, settle: { color, amount } })` returns `{ root, rig, act, stride }`.
-`settle` is snow or dust on upward faces.
+`settle` is snow or dust on upward faces. The mouth is real: `mouth` above 0 shows teeth and tongue, `smile` bends the lips.
+Skin scatters light (soft red shadow edges, a slight warmth through the ears when lit from behind).
 `act(t, { turn, nod, tilt, eyes: [x, y], open, squint, brow, worry, smile, mouth, lean, twist, slump, armL, armR:
 [forward, out, elbow], walk, wind }, seed)`. Breathing, tiny eye jumps and cloth are automatic.
 Walking: `walk` = steps so far, and move `root` by `stride` per step. Hold a prop: read
@@ -45,7 +46,7 @@ const rig = new Rig({ body: { at: [0,.3,0] }, head: { at: [0,.5,.2], parent: "bo
 rig.sculpt([{ bone: "body", at: [0,.3,0], r: [.15,.14,.25] }, { bone: "head", at: [0,.52,.25], r: .11, color: "#a65" },
   { bone: "body", at: [.08,.2,.15], to: [.08,.02,.15], r: .04, r1: .03 }], MAT.felt("#b87"), .012);
 ```
-Lumps melt together (`blend` metres), `to` makes a limb, `cut: true` presses in. One `sculpt` per material. Add
+Lumps melt together (`blend` metres), `to` makes a limb, `cut: true` presses in (with a `color`, the hollow is that color), `grip` limits how far a bone drags the skin around it. One `sculpt` per material. Add
 `eye(r, iris, lidMaterial)` with `rig.hang`. `rig.pose(bone, x, y, z)`. `lumpMesh` is the same without bones.
 
 ## Things
@@ -71,7 +72,7 @@ materials. It is z-up and nose to +x there; +x stays +x here. Use it for hard th
 | You see | Do this |
 |---|---|
 | Too dark or bright | `exposure` in `LOOK` (stops), not the lamps one by one |
-| Dotted blur on out-of-focus lights | samples 96 for that shot: `<Shot samples={96}>` |
+| Out-of-focus lights or snow turn into dots, or fast limbs show steps | `samples: 64` in that shot's object (default 24; time grows with it) |
 | Something floats | move the sky `center` to it, or it really is above the ground |
 | Flakes or dust look like dirt | pass the camera position to `.fall(t, pos)`; smaller `size` |
 | A coloured light goes pink or white | less power; let it fall on darker things |

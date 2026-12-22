@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import { ball, Bones, eye, Lump, Rig } from "./clay";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { ball, Bones, crowd, eye, Lump, Rig, skinOf } from "./clay";
 import { drift, lerp, V3 } from "./math";
 import { MAT } from "./surface";
 
@@ -88,10 +89,12 @@ export const person = (o: PersonSpec = {}) => {
 
   // head: one piece of clay
   const c = new THREE.Color(skin), red = c.clone().lerp(new THREE.Color("#b23a2a"), 0.38), dark = c.clone().lerp(new THREE.Color("#4a1f18"), 0.3);
-  const N = o.nose ?? 0.5, er = 0.037 * H * (o.eyeSize ?? 1), ex = 0.062 * H, ey = hy + 0.012 * H, ez = R * 0.71;
+  const lidC = c.clone().lerp(new THREE.Color("#8a4434"), 0.14);
+  const N = o.nose ?? 0.5, er = 0.037 * H * (o.eyeSize ?? 1), ex = 0.062 * H, ey = hy + 0.012 * H, ez = R * 0.8;
   const p = (x: number, y: number, z: number): V3 => [x * H, hy + y * H, z * H];
-  rig.sculpt([
-    { bone: "chest", at: [0, 1.06, 0], to: [0, 1.2, 0.0], r: 0.056, color: c },
+  const skinM = MAT.skin("#ffffff", { vertexColors: true });
+  const face = rig.sculpt([
+    { bone: "chest", at: [0, 1.06, 0], to: [0, 1.2, 0.0], r: 0.056, color: c, grip: 0.011 }, // the neck must not pull the chin
     { bone: "head", at: p(0, 0.03, -0.01), r: [R, R * 1.04, R * 0.98], color: c, blend: 0.05 },
     { bone: "head", at: p(0, -0.078, 0.022), r: [R * 0.86, R * 0.62, R * 0.8], color: c, blend: 0.07 },
     { bone: "head", at: p(0, -0.13 - 0.01 * (o.chin ?? 0.5), 0.075), r: [0.045 * H, 0.032 * H, 0.04 * H], color: c, blend: 0.05 },
@@ -99,7 +102,7 @@ export const person = (o: PersonSpec = {}) => {
       { bone: "head", at: p(s * 0.085, -0.058, 0.09), r: (0.036 + 0.02 * (o.cheeks ?? 0.5)) * H, color: red, blend: 0.05 },
       { bone: "head", at: p(s * 0.062, 0.06, 0.13), r: [0.048 * H, 0.015 * H, 0.022 * H], color: c, blend: 0.035 },
       { bone: "head", at: p(s * 0.168, -0.005, -0.01), r: [0.02 * H, (0.036 + 0.02 * (o.ears ?? 0.5)) * H, (0.026 + 0.01 * (o.ears ?? 0.5)) * H], color: red, blend: 0.02, tilt: [0, s * 20, s * -8] },
-      { bone: "head", at: [s * ex, ey, ez + er * 0.35], r: er * 0.98, cut: true, blend: 0.012 },
+      { bone: "head", at: [s * ex, ey, ez - er * 0.32], r: [er * 1.35, er * 1.22, er * 1.05], color: lidC, blend: 0.02 }, // the flesh round the eye; the lids come out of it
       ...(age > 0.3 ? ([
         { bone: "head", at: p(s * 0.066, -0.036, 0.137), r: [0.028 * H, 0.009 * H, 0.012 * H], color: dark, blend: 0.014 },
         { bone: "head", at: p(s * 0.1, -0.115, 0.06), r: 0.03 * H * age, color: c, blend: 0.05 },
@@ -108,8 +111,9 @@ export const person = (o: PersonSpec = {}) => {
     { bone: "head", at: p(0, 0.03, 0.14), to: p(0, -0.028, 0.165 + N * 0.02), r: (0.012 + N * 0.006) * H, r1: (0.02 + N * 0.017) * H, color: c, blend: 0.025 },
     { bone: "head", at: p(0, -0.034, 0.168 + N * 0.022), r: (0.021 + N * 0.018) * H, color: red, blend: 0.018 },
     ...both((s) => [{ bone: "head", at: p(s * (0.02 + N * 0.014), -0.038, 0.155 + N * 0.012), r: (0.012 + N * 0.008) * H, color: red, blend: 0.016 }]),
-  ], MAT.skin("#ffffff", { vertexColors: true }), 0.0062 * H);
-  const lid = MAT.skin(new THREE.Color(skin).lerp(new THREE.Color("#8a4434"), 0.16).getStyle(), { bump: 0.0005 });
+    { bone: "head", at: p(0, -0.112, 0.14), r: [0.047 * H, 0.025 * H, 0.034 * H], color: "#160403", cut: true, hole: true, blend: 0.004 }, // the inside of the mouth
+  ], skinM, 0.0062 * H);
+  const lid = MAT.skin(lidC.getStyle(), { bump: 0.0003 });
   const eyes = [1, -1].map((s) => rig.hang("head", eye(er, o.iris ?? "#4a3322", lid), [s * ex, ey, ez]));
 
   // hair, brows, beard
@@ -152,26 +156,80 @@ export const person = (o: PersonSpec = {}) => {
     rig.sculpt([...ring, { bone: "scarf1", at: [0.07, 1.1, 0.13], to: [0.085, 0.95, 0.172 + b * 0.6], r: 0.034, r1: 0.032 }, { bone: "scarf2", at: [0.085, 0.95, 0.172 + b * 0.6], to: [0.09, 0.82, 0.18 + b], r: 0.032, r1: 0.036 }], MAT.wool(o.scarf, { size: [0.03, 0.01, 0.03], bump: 0.003, mottle: 0.5, settle: set && { ...set, amount: set.amount * 0.6 } }), 0.011);
   }
 
-  // mouth: a lip line that can smile, frown and open
-  const NP = 28, lip = new THREE.Mesh(new THREE.BufferGeometry(), MAT.skin(dark.getStyle(), { rough: 0.4 })), gap = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color: "#1a0606", roughness: 0.6, side: THREE.DoubleSide }));
-  lip.receiveShadow = gap.receiveShadow = true;
-  rig.bones.head.add(lip, gap);
+  // mouth: lips that are part of the face. A patch of skin starts flush on the cheeks and chin, swells into two
+  // lips and turns inward, covering a hollow with teeth and a tongue. It is re-bent for every smile and word.
+  const skinAt = skinOf(face), GX = 40, GY = 30, X0 = -0.09 * H, Y0 = -0.158 * H, DX = (0.18 * H) / (GX - 1), DY = (0.1 * H) / (GY - 1);
+  const map = Array.from({ length: GX * GY }, (_, n) => { // the face round the mouth: depth, normal, colour
+    const x = X0 + (n % GX) * DX, y = hy + Y0 + Math.floor(n / GX) * DY;
+    let a = 0.06 * H, b = a;
+    while (b < 0.24 * H && skinAt.dist(x, y, b) < 0) { a = b; b += 0.005 * H; }
+    for (let i = 0; i < 9; i++) { const m = (a + b) / 2; if (skinAt.dist(x, y, m) < 0) a = m; else b = m; }
+    const e = 0.003, d = (i: number, j: number, k: number) => skinAt.dist(x + i * e, y + j * e, a + k * e) - skinAt.dist(x - i * e, y - j * e, a - k * e);
+    const nn = new THREE.Vector3(d(1, 0, 0), d(0, 1, 0), d(0, 0, 1)).normalize();
+    return [a, nn.x, nn.y, nn.z, ...skinAt.tint(x, y, a)];
+  });
+  const on = (x: number, y: number) => {
+    const u = Math.max(0, Math.min(GX - 1.001, (x - X0) / DX)), w = Math.max(0, Math.min(GY - 1.001, (y - Y0) / DY)), i = Math.floor(u), j = Math.floor(w), f = u - i, g = w - j, n = i + j * GX;
+    return map[n].map((v, k) => (v * (1 - f) + map[n + 1][k] * f) * (1 - g) + (map[n + GX][k] * (1 - f) + map[n + GX + 1][k] * f) * g);
+  };
+  const NA = 64, NR = 14, lipC = c.clone().lerp(new THREE.Color("#8f332c"), 0.55), wet = new THREE.Color("#3a0e0c");
+  const lips = new THREE.BufferGeometry(), LP = new Float32Array(NA * NR * 3), LC = new Float32Array(NA * NR * 3), li: number[] = [];
+  for (let j = 0; j < NR - 1; j++) for (let i = 0; i < NA; i++) { const i2 = (i + 1) % NA, a = j * NA + i, b = j * NA + i2; li.push(a, b, b + NA, a, b + NA, a + NA); }
+  lips.setAttribute("position", new THREE.BufferAttribute(LP, 3));
+  lips.setAttribute("color", new THREE.BufferAttribute(LC, 3));
+  lips.setIndex(li);
+  const lipM = new THREE.Mesh(lips, skinM);
+  lipM.position.y = -1.14; // built in the same space as the face, so the skin's pattern lines up
+  lipM.castShadow = lipM.receiveShadow = true;
+  lipM.frustumCulled = false;
+  const front = on(0, -0.1 * H)[0], enamel = MAT.paint("#ddd2bf", { rough: 0.35, coat: 0.5, bump: 0, mottle: 0.1 });
+  const row = (n: number, w: number, h: number, z: number) => crowd(new RoundedBoxGeometry(1, 1, 1, 3, 0.28), enamel, n, (i, q) => {
+    const a = ((i - (n - 1) / 2) * w * 1.03) / 0.036, big = 1 - 0.12 * Math.abs(a);
+    q.position.set(Math.sin(a) * 0.036 * H, 0, front - (z + 0.036 * (1 - Math.cos(a))) * H);
+    q.rotation.y = a;
+    q.scale.set(w * H, h * big * H, 0.006 * H);
+  });
+  const upper = row(8, 0.0098, 0.013, 0.014), lower = row(8, 0.0082, 0.011, 0.017), tongue = ball(1, MAT.skin("#a8453f", { rough: 0.3 }));
+  tongue.scale.set(0.024 * H, 0.008 * H, 0.024 * H);
+  upper.receiveShadow = lower.receiveShadow = true;
+  rig.bones.head.add(lipM, upper, lower, tongue);
   let key = "";
   const mouth = (smile: number, open: number) => {
     const k = `${smile.toFixed(3)}|${open.toFixed(3)}`;
     if (k === key) return;
     key = k;
-    const w = (0.046 + 0.012 * Math.abs(smile) - 0.014 * open) * H, pts = Array.from({ length: NP }, (_, i) => {
-      const a = (i / NP) * Math.PI * 2, x = Math.cos(a) * w, y = -0.098 * H + smile * 0.02 * H * ((x / w) ** 2 - 0.4) + Math.sin(a) * (0.0012 + open * 0.028) * H - open * 0.012 * H;
-      const q = x / (R * 0.86), v = (y + 0.078 * H) / (R * 0.62);
-      return new THREE.Vector3(x, hy + y - 1.14, 0.022 * H + R * 0.8 * Math.sqrt(Math.max(0.1, 1 - q * q * 0.86 - v * v)) + 0.0025 * H + open * 0.004 * H);
-    });
-    lip.geometry.dispose(); gap.geometry.dispose();
-    lip.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 56, 0.0036 * H, 8, true);
-    const g = new THREE.BufferGeometry().setFromPoints(pts);
-    g.setIndex(Array.from({ length: NP - 2 }, (_, i) => [0, i + 1, i + 2]).flat());
-    g.computeVertexNormals();
-    gap.geometry = g;
+    const w = (0.043 + (smile > 0 ? 0.014 : -0.004) * smile - 0.01 * open) * H, yc = -0.099 * H;
+    for (let i = 0; i < NA; i++) {
+      const a = (i / NA) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a), up = sa >= 0, m = Math.abs(sa), sg = up ? 1 : -1;
+      const ix = ca * w, iy = yc + smile * 0.02 * H * (ca * ca - 0.4) + sg * Math.pow(m, 0.85) * (open * (up ? 0.009 : 0.03) - 0.0008 * (1 - Math.min(1, open * 12))) * H; // where the lips part (shut, they press together)
+      const bow = up ? 0.0018 * H * (Math.exp(-(((Math.abs(ix) / H - 0.011) / 0.007) ** 2)) - 0.8 * Math.exp(-((ix / H / 0.005) ** 2))) : 0;
+      const bx = ix * 1.05, by = iy + sg * (up ? 0.0085 : 0.0115) * H * Math.pow(m, 0.6) * (1 - 0.2 * open) + bow; // where the lip ends
+      const ox = ca * 0.082 * H, oy = yc + sa * (up ? 0.03 : 0.047) * H; // where the patch meets the face
+      const full = (up ? 0.0042 : 0.006) * H * Math.pow(m, 0.5);
+      for (let j = 0; j < NR; j++) {
+        const s = j <= 6 ? Math.max(0, (j - 1) / 5) : 1, q = j <= 6 ? 0 : Math.min(1, (j - 6) / 4); // face → lip border, then across the lip
+        const x = j <= 6 ? ox + (bx - ox) * s : bx + (ix - bx) * q, y = (j <= 6 ? oy + (by - oy) * s : by + (iy - by) * q) + (j > 11 ? sg * 0.003 * H : 0), f = on(x, y);
+        const lift = j === 0 ? -0.004 * H : j <= 6 ? (0.0004 + 0.001 * s * s) * H : j <= 10 ? 0.0014 * H + full * [0.7, 1, 0.92, 0.45][j - 7] : [-0.004, -0.013, -0.024][j - 11] * H;
+        const n = (j * NA + i) * 3, col = new THREE.Color(f[4], f[5], f[6]);
+        if (j >= 5) col.lerp(lipC, [0.12, 0.6, 0.95, 1][Math.min(3, j - 5)]);
+        if (j >= 10) col.lerp(wet, [0.45, 0.9, 1, 1][j - 10]);
+        const nx = j <= 6 ? f[1] : 0, ny = j <= 6 ? f[2] : 0, nz = j <= 6 ? f[3] : 1; // the face part lies along the skin, the lips push forward
+        LP.set([x + nx * lift, hy + y + ny * lift, f[0] + nz * lift], n);
+        LC.set([col.r, col.g, col.b], n);
+      }
+    }
+    lips.computeVertexNormals();
+    const N3 = lips.attributes.normal as THREE.BufferAttribute;
+    for (let j = 0; j < 5; j++) for (let i = 0; i < NA; i++) { // flush with the face where they meet
+      const n = j * NA + i, f = on(LP[n * 3], LP[n * 3 + 1] - hy), b = [1, 1, 1, 0.8, 0.4][j];
+      N3.setXYZ(n, f[1] * b + N3.getX(n) * (1 - b), f[2] * b + N3.getY(n) * (1 - b), f[3] * b + N3.getZ(n) * (1 - b));
+    }
+    lips.attributes.position.needsUpdate = lips.attributes.color.needsUpdate = N3.needsUpdate = true;
+    const at = hy - 1.14;
+    upper.position.y = at - 0.0925 * H;
+    lower.position.y = at + yc - (0.03 * open + 0.0015) * H;
+    tongue.position.set(0, at + yc - (0.028 * open + 0.004) * H, front - 0.045 * H);
+    upper.visible = lower.visible = tongue.visible = open > 0.02;
   };
 
   const scale = (o.height ?? 1.5) / 1.5;
