@@ -1,58 +1,51 @@
 # The look: a picture book, lit like a film, drawn in SVG
 
-Simple shapes with real light on them: a lit side, a shadow side, a cast shadow, depth and air. Flat,
-evenly coloured vector shapes are the look of stock clip art and of generated video; never stop there.
+Simple shapes with real light on them: a lit side, a shade side, a shadow on the ground, depth and air.
+Flat, evenly coloured shapes are the look of stock clip art and of generated video; never stop there.
 How to light, layer and shoot it: `cinematography.md`.
 
 ## World
-- **Build in layers, back to front:** sky gradient → far shapes (skyline, hills, mountains, parallax at
-  0.3–0.5 of the camera) → mid world (houses, trees) → ground → characters → foreground details →
-  light (glows, screen-blended) → vignette → subtitle scrim.
-- **One light source per scene** (moon, lamp, sun, a flame). Everything else gets darker or cooler away
-  from it. Glows use `mixBlendMode: "screen"` radial gradients (`Glow` in `kit/parts.tsx`).
-- **Colour tells the story.** Pick 3–4 colours per mood and change them when the story turns: grey
-  city → spring pastels; warm lit lane → dark blue → warm again. A single accent (the red flower)
-  draws the eye.
-- **Texture and life:** a few drifting particles (stars twinkling, dust, petals, rain), seeded with
-  `rnd()` so every render is identical.
-- Skies and walls get gentle gradients; avoid flat full-screen single colours.
+- **Build in planes, far to near:** sky → far shapes (hills, a skyline) → mid world (bushes, houses,
+  trees) → the ground and the actors → a dark foreground cut by the frame. `Air` between the far ones.
+- **One light for the scene** (the moon, a lamp, the sun, a flame), set on `<World light>`. Every shape
+  is a `Cel`, so everything is lit from the same side. The shade is the colour of the sky or the room.
+- **A glow is a light that lights something.** `Glow` goes on a real source (the moon, a lamp, a screen)
+  and comes with a `Pool` on the ground or the wall it reaches. No glow as decoration.
+- **Colour tells the story.** Three or four colours a mood, changed when the story turns: grey rain →
+  a sunny street; a dusk sky → night. One accent (the token, the product) draws the eye.
+- **Detail where the eye goes.** Windows on the far buildings, a kerb and a road, stripes, a flower:
+  a few specific things beat a field of repeated domes. Seed anything random with `rnd()`.
+- Skies and walls get a gentle gradient; no flat full-screen single colour, no black.
 
 ## Characters
-- **Simple silhouette first.** A character must read as a black shape. Round, soft forms: a bean, a
-  pebble, a bowl, a rounded robot.
-- **Big eyes, small mouth, blush.** Use `Face` from `kit/parts.tsx`: blinking, a look direction and a
-  mood (`smile`, `happy`, `o`). Eyes carry all the emotion; change them on the story beats (wide on
-  surprise, closed when scared, hearts or a big smile on joy).
-- **Always alive:** breathing (scale 1 ± 0.03), a blink every 3–5 s, a slight bob. Never a frozen pose.
-- **Squash and stretch** on hops and landings; `eback()` for pops; anticipation (a small dip) before a
-  big move.
-- **Same character in every shot.** Draw each character as ONE React component with props for pose,
-  mood and facing, and reuse it. Never redraw it differently in close-ups.
-- Props that matter to the story (the token) get extra care: their own little glow or highlight.
+- **Start from the cast** (`kit/cast.tsx`): `Cat`, `Person` (adult or child, hair, clothes, a held
+  prop), `Blob` (a mascot or a product with a face, in any colour and four shapes). They are lit,
+  they turn in 3/4, blink, breathe, talk and stand on a shadow. Restyle them with `style`.
+- **Your own character** is one React component built the same way: `Cel` shapes, a `Face`, a
+  `ContactShadow`, props for pose, mood and facing. The same component in every shot.
+- **Silhouette first.** It must read as a black shape. Round, soft forms; a big head; big eyes.
+- **Eyes carry the feeling.** Change the mood on the beat, with a pose change.
+- **On the ground:** a contact shadow under the feet, a cast shadow away from the light, feet that
+  stay planted (`walk`).
+- The token gets extra care: the one warm or bright colour in the frame, lit, never covered.
 
 ## Motion
-- Ease everything (`eio`, `eout`, `eback`). Nothing moves linearly except rain and stars.
-- Things appear by being drawn, growing or popping in, not by plain fade-ins.
-- **No dead air:** something visibly changes every second. Inside a long line, add a slow camera creep
-  plus idle motion.
-- Effects that sell the story: wind streaks and flying petals, rain plus lightning flashes (a 3–4
-  frame white flash at 20–35% opacity), smoke curls when a light dies, sparks when one lights, sprouts
-  popping up one by one.
+The rules and helpers are in `motion-and-acting.md`. In short: poses on beats, eyes first, one hero
+move a shot, hard cuts, a landed title stays still, and something new at least every 3 s.
+Effects that sell a story: rain, wind streaks and petals, a 3 or 4 frame flash for lightning, ripples
+in a puddle, sprouts popping up one by one.
 
 ## Subtitles
-Handwritten font (Patrick Hand), warm white with a soft dark halo, near the bottom (higher on 9:16 so
-the app's buttons don't cover it), with a soft dark scrim behind. Exactly the spoken words.
+Patrick Hand, warm white with a soft dark halo and no box behind it, bottom centre inside the safe
+area, two rows at most. Exactly the spoken words, in whole clauses. Keep faces and the token out of
+the bottom fifth of the frame in shots where a line is spoken.
 
-## Craft checklist for the look frame
-- Would a picture-book illustrator be proud of this frame?
-- Can you tell where the light comes from?
-- Does the main character read instantly, even small?
-- Is there depth: near, middle, far?
+## The look frame: check before animating
+- Would a picture-book illustrator sign this frame?
+- Can you tell where the light comes from? Does the character have a lit side, a shade side and a shadow?
+- Does the main character read at once, even at phone size, and fill at least 40% of the frame's
+  height in the shots that matter?
+- Is there depth: something near, something far, the far things paler?
 - Is the token visible and lit?
-- Nothing ugly: no stretched shapes, no hard pure-black areas, no text off-screen, no shapes cutting
-  through each other by accident.
-
-## Study the examples
-`examples/tiny-diya/Film.tsx` (Diwali lane: lamps, wind, flames, a chain of lights) and
-`examples/little-robot/Film.tsx` (grey city to spring: a robot with LED eyes, a storm, seeds and
-sprouts) show complete films built this way, around 550–650 lines each.
+- Nothing ugly: no stretched shapes, no pure black, no text off-screen, no shapes cutting through
+  each other by accident, no subtitle over a face.

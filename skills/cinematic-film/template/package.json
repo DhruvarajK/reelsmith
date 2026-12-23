@@ -5,10 +5,12 @@
   "description": "A short film shot with a virtual film camera, built entirely in code (Remotion + three.js). Made with the cinematic-film skill.",
   "scripts": {
     "studio": "remotion studio src/index.ts",
+    "typecheck": "tsc --noEmit -p .",
+    "sheet": "node \"${npm_package_config_skills:?first run: npm pkg set config.skills=<the folder that holds cinematic-film>}\"/cinematic-film/scripts/stills.mjs",
     "still": "remotion still src/index.ts Film",
-    "draft": "remotion render src/index.ts Film out/draft.mp4 --codec h264 --crf 24 --scale 0.5 --props '{\"samples\":12}'",
-    "render": "remotion render src/index.ts Film out/film.mp4 --codec h264 --pixel-format yuv420p --crf 20 --x264-preset slow",
-    "typecheck": "tsc --noEmit -p ."
+    "draft": "remotion render src/index.ts Film out/draft.mp4 --codec h264 --crf 26 --props '{\"samples\":6,\"res\":0.5}'",
+    "render": "remotion render src/index.ts Film out/film.mp4 --codec h264 --pixel-format yuv420p --crf 18 --x264-preset slow",
+    "sound": "python3 \"${npm_package_config_skills:?first run: npm pkg set config.skills=<the folder that holds cinematic-film>}\"/cinematic-film/scripts/foley.py"
   },
   "dependencies": {
     "@fontsource/jost": "5.3.1",

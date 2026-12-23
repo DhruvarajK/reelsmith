@@ -1,0 +1,28 @@
+{
+ "main": [
+  {
+   "k": "leap",
+   "text": "Every night, Miso jumped for the moon.",
+   "s": 0,
+   "e": 2.9
+  },
+  {
+   "k": "miss",
+   "text": "And every night, she missed.",
+   "s": 3.4,
+   "e": 5.4
+  },
+  {
+   "k": "rain",
+   "text": "Then one night, it rained.",
+   "s": 6.1,
+   "e": 8
+  },
+  {
+   "k": "down",
+   "text": "And the moon came down to her.",
+   "s": 8.6,
+   "e": 11.1
+  }
+ ]
+}

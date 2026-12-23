@@ -5,7 +5,7 @@
   "lines": [
     {
       "k": "hookA",
-      "text": "Bean is the only one getting rained on.",
+      "text": "Only Bean is getting rained on.",
       "pause": 0.4,
       "variant": "A"
     },

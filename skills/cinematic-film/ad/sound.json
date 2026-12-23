@@ -1,0 +1,8 @@
+{"voice_db": -3, "lufs": -14,
+ "cues": [
+  {"s": "buzz", "at": "start", "db": -8},
+  {"s": "room", "at": "start", "to": "end", "db": -30, "in": 0.2, "out": 0.5},
+  {"s": "buzz", "at": "buzz", "db": -10},
+  {"s": "tick", "at": "read", "db": -16},
+  {"s": "note", "hz": 220, "at": "relief", "for": 4, "db": -22},
+  {"s": "ding", "at": "card", "db": -14}]}

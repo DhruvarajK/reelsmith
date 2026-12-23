@@ -1,0 +1,13 @@
+{
+  "provider": "sarvam",
+  "voice": "aditi_en_stories",
+  "model": "bulbul:v4-flash",
+  "language": "en-IN",
+  "pace": 0.95,
+  "lines": [
+    { "k": "leap", "text": "Every night, Miso jumped for the moon.", "pause": 0.5 },
+    { "k": "miss", "text": "And every night, she missed.", "pause": 0.7 },
+    { "k": "rain", "text": "Then one night, it rained.", "pause": 0.6 },
+    { "k": "down", "text": "And the moon came down to her.", "pause": 0.3 }
+  ]
+}

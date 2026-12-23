@@ -21,7 +21,6 @@
     "bpm": 104,
     "key": "C",
     "seed": 2,
-    "gain_db": -20,
     "sections": [
       {
         "from": "start",
@@ -45,7 +44,6 @@
       }
     ]
   },
-  "sfx_bus_db": -18,
   "sfx": [
     {
       "file": "thud",

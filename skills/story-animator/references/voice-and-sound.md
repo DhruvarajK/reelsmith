@@ -1,61 +1,108 @@
-# Voice, music and sound effects (ElevenLabs)
+# Voice, music and sound effects
 
-## Cost and plans (tell the user before spending)
-- Credits are per generation. From real runs: one narration take ≈ 6 credits per second of story
-  (`eleven_v4`; 25 s ≈ 335, 60 s ≈ 700–820), and the skill makes **2 takes**, so double it
-  (a 60 s story ≈ 1,400–1,600). A 60 s music take ≈ 900, one sound effect ≈ 17.
-- The **free plan** (about 10,000 credits a month) is enough to start: a few narrations, or one full
-  film with music. **But it has no commercial licence and requires attribution.** If the user will
-  monetise (a YouTube channel, client work, ads), they need a paid plan (Starter or above). Say this
-  plainly. Check elevenlabs.io/pricing for current terms.
-
-## Narration
-1. **Pick the voice:** `creative_list_voices` with `languages: ["en"]` (or the user's language),
-   `use_cases: ["narrative_story"]`, and a `search` like "warm storyteller" or "children's storyteller".
-   Optional `accent` (e.g. `en-indian`, `american`, `british`). Prefer voices described for
-   children's stories or audiobooks.
-2. **Generate:** `creative_generate_speech` with `model_id: "eleven_v4"` and the chosen `voice_id`.
-   The default 2 takes let you pick the cleaner one.
-   - Put each narration line on its own paragraph.
-   - Light direction tags at the start of lines: `[warm, gentle storytelling]`, `[softly]`,
-     `[curious]`, `[delighted]`, `[warmly]`.
-   - Never use sound words as tags (`[whooshing]`): a take may say "whoosh whoosh". Write sounds as
-     plain words in the sentence.
-3. **Download:** `creative_get_generations(flow_id, [generation_ids])` returns a `full_res_url` per
-   take when its status is `completed` (if it's still `generating`, wait about 20 s and ask again).
-   `curl -sS -o public/audio/take_A.mp3 "<full_res_url>"`. The URLs expire after about 2 hours.
-4. **Choose:** transcribe both takes with `scripts/transcribe.py`, compare them with the script, and
-   keep the take with every word right, no tags read aloud and names pronounced correctly.
-
-### Without the connector (API key)
+`scripts/voice.py` makes the voice. `scripts/sound.py` then builds everything else from `beats.json`:
+a score and effects made in code (`music.py`, `sfx.py`), mixed and mastered (`mix.py`). Nothing here
+needs a licence or a credit.
 ```bash
-curl -sS -X POST "https://api.elevenlabs.io/v1/text-to-speech/<VOICE_ID>?output_format=mp3_44100_128" \
-  -H "xi-api-key: $ELEVENLABS_API_KEY" -H "Content-Type: application/json" \
-  -d '{"text": "<narration>", "model_id": "eleven_v3"}' -o public/audio/narration.mp3
+python3 <skill>/scripts/voice.py script.json --provider say   # draft; drop the flag for the real voice
+python3 <skill>/scripts/sound.py                               # reads beats.json, writes public/audio/mix.wav
 ```
-List voices with `curl -H "xi-api-key: $ELEVENLABS_API_KEY" https://api.elevenlabs.io/v2/voices`.
-Check the ElevenLabs API docs for the newest model id if this one is refused.
+Then set `audio: "audio/mix.wav"` in `src/story.ts` (`STORY.audio`). `<skill>` is the story-animator
+folder inside the one you set with `npm pkg set config.skills="<folder holding the skills>"`.
 
-## Music
-- Node `music`, model `eleven_music_v2_5`, through `creative_generate_in_flow` (put the music and SFX
-  in one flow with `creative_create_flow`). `estimate_only: true` first if the user is watching cost.
-- Describe the arc second by second, instrumental, "quiet enough to sit under narration", for example:
-  "0–12 s lonely music box and felt piano; 12–24 s curious celesta; 24–32 s a gentle storm; 32–40 s
-  fragile hope; 40–48 s playful pizzicato; 48–60 s warm strings bloom into a hopeful ending. No vocals."
-- Pick between takes by their loudness shape (quiet where the story is quiet, building at the turn):
-  `ffmpeg -i music.mp3 -ac 1 -ar 8000 -f s16le - | <rms per 2 s>`. Avoid takes that are loud from the
-  first second.
+## Voices
+| Provider | Use it for | Needs |
+|---|---|---|
+| `sarvam` (default) | The real voice. Indian English and ten Indian languages, personas made for stories and ads | `SARVAM_API_KEY` in the environment or a `.env` in or above the project |
+| `say` | Every draft and animatic. Free, instant, on any Mac | nothing |
+| `elevenlabs` | Optional: a voice the user already owns there | `ELEVENLABS_API_KEY`, a `voice_id` |
 
-## Sound effects
-- Node `sfx`, model `eleven_text_to_sound_v2`, `generations_count: 1`. Clips are usually 1–4 s.
-- One per story moment, gentle and cartoon-friendly: footsteps, a broom, a sparkle on a reveal, a
-  happy beep, thunder, rain (loop it with `loop_for` in the cues file), a power-up chime, birds.
-- **Never land an effect on a key word.** Move it just before or after (thunder right after "the storm came").
+**Draft with `say`, pay once.** `python3 voice.py script.json --provider say` gives line times close
+to the real voice's (the Mac voice is slowed to match), so you can cut stills against it and fix the
+script before the real take. The real voice re-times everything by itself: no frame number is typed.
+Takes are cached per line (`public/audio/lines/`): changing one line pays for one line.
 
-## Mixing (scripts/mix.py)
-- The music is compressed (so a quiet intro is still heard), set around −11 dB, and ducked under the voice.
-- All SFX together get an extra −18 dB, and the ones on the start of a line are lower still.
-- The master is −14 LUFS, true peak −1 dB (good for Instagram and YouTube).
-- Target: the background **12–18 dB under the voice** overall. People complain far more about music
-  that is too loud than about music that is too quiet.
-- You can't hear the result. Report the measured numbers and ask the user to listen once on a phone speaker.
+### Sarvam
+- Model `bulbul:v4-flash` (the default here). Personas are named `<name>_<language>_<style>`:
+  `aditi_en_stories`, `varun_en_ads`, `neha_en_latenight`, `sunny_en_social`. `language` is a code
+  such as `en-IN`, `hi-IN`, `ta-IN`, `ml-IN`. A persona from another model is refused with the list
+  of valid ones. Check docs.sarvam.ai (Text to Speech → Voices) for the catalog and for a newer Bulbul.
+- `pace` 0.5–2.0 (stories 0.9–1.0, ads 1.0–1.1), `temperature` 0.01–1.0 (higher = more acting),
+  `pitch` −0.5–0.5. One line is at most 2,500 characters.
+- It reads everything aloud: no `[softly]` tags, no stage directions. Write a hard name the way it
+  sounds ("What A I") and put the real spelling in `"caption"`.
+- Tell the user the cost before the real take: Sarvam bills by characters (see their pricing page).
+
+### ElevenLabs (optional)
+`"provider": "elevenlabs"`, `"voice": "<voice_id>"`, model `eleven_v3` (set `"model"` if a newer one
+exists). Direction tags like `[warm]` work here only. The free plan has no commercial licence.
+
+## A cast
+One narrator is `"voice"` at the top of `script.json`. For characters who speak, name a cast and tag
+the lines:
+```json
+{"cast": {"narr": {"sarvam": "aditi_en_stories", "say": "Samantha", "pace": 0.95},
+          "boss": {"sarvam": "varun_en_ads", "say": "Daniel", "fx": "phone"}},
+ "lines": [{"k": "ring", "who": "boss", "text": "Where is the report?", "pause": 0.4},
+           {"k": "sigh", "who": "narr", "text": "It was in the cat.", "pause": 0.9}]}
+```
+`fx` is `phone`, `radio`, `hall` or `monster`. A negative `pause` lets the next line cut in early.
+A line needs `"who"` for that character's mouth to move (`t.talk(f, who)`).
+Two or three voices at most; each must sound different in the first word.
+
+## What `voice.py` writes and prints
+- `public/audio/narration.mp3` (or `narration_<V>.mp3` per hook variant): every line trimmed, faded
+  at both ends and set to the same loudness.
+- `src/timeline.json`: `{"main": [{"k", "text", "s", "e", "who"}]}`, seconds inside the narration.
+  Every picture time comes from here.
+- `src/lips.json`: `{"hz": 30, "k": {"<line>": [0..1, ...]}}`, how open the mouth is, 30 values a
+  second from the start of each line. Drive the speaker's jaw with it, one or two frames early.
+- It prints each line's seconds, frames and words per second, the overall pace and the share of
+  pauses. Aim for 1.8–2.6 words/s. A line far slower than the rest usually has a comma to cut.
+
+## Music (the `music` part of `beats.json`)
+```json
+"music": {"bpm": 84, "key": "D", "seed": 3,
+          "sections": [{"from": "start", "to": "rain", "mood": "curious"},
+                       {"from": "rain", "to": "see-0.4", "mood": "sad"},
+                       {"from": "see-0.4", "to": "see", "mood": "stop"},
+                       {"from": "see", "to": "end", "mood": "magic"}],
+          "hits": ["see"]}
+```
+- Moods: `warm`, `playful`, `mischief`, `curious`, `tense`, `sad`, `magic`, `triumph`, `lullaby`,
+  `sting` (an ending flourish), `stop` (silence for the turn or a punchline).
+- Each section plays a two-bar tune that repeats and varies, is stretched a few percent to end on a
+  whole bar, and resolves when silence follows. On every beat named in `"hits"` a bar line, a chord
+  change and an accent land together.
+- Change the mood where the story changes, not on a timer. Another `seed` gives another tune.
+- A finished track works too: `"music": {"file": "public/audio/track.mp3"}`.
+
+## Sound effects (the `sfx` part of `beats.json`)
+`"sfx": [{"file": "thud", "at": "land"}, {"file": "whoosh_in", "peak_at": "see", "gain_db": -4}]`
+- `python3 sfx.py --list` prints every effect, its length, where its peak is and what it is for.
+- One per story moment. A hit (`thud`, `crash`, `sub_hit`, `pop`) peaks at its start: place it with
+  `"at"`. A build (`whoosh_in`, `riser`, `drumroll`) peaks near its end: place it with `"peak_at"`, and
+  it starts early so the peak lands on the cut. On the frame, never more than one frame early; up to 3 late is fine.
+- **Never land an effect on a key word.** Move it just before or after.
+- The effects bus sits at ONE default level (−12 dB against the voice) in every script. Use a cue's
+  `gain_db` for one effect; change `sfx_bus_db` only if every effect is wrong.
+
+## The mix
+`sound.py` writes `public/audio/audio_cues.json` and runs `mix.py` on it (edit that file and run
+`python3 mix.py public/audio/audio_cues.json` for a manual mix). It measures instead of guessing:
+- music and effects together are set **15 dB under the voice** for a story (`gap_db`; ads use 13);
+- the music dips about 5 dB while the voice speaks and comes back in a third of a second;
+- a very quiet room tone fills the gaps, so silence is not digital black;
+- the master is **−14 LUFS, true peak −1 dB**, made in two passes so the level is set, not squashed.
+
+It prints what it measured:
+```
+voice -16 LUFS (was -17.2, +1.2 dB) | music -10.0 dB, ducks 4.5 dB under speech | effects bus -12 dB | background sits 15.0 dB under the voice (target 15) | room tone -62 LUFS
+master -14.0 LUFS integrated (target -14), true peak -1.5 dBTP (limit -1), linear gain +2.1 dB -> public/audio/mix.wav
+```
+"Background" is the average level of music and effects over the whole film, against the speech level.
+A `note:` line says what the script changed to hit the gap (for example, the effects bus lowered
+because the effects alone were too loud: trim the loudest cue's `gain_db` instead).
+A `WARNING` line means a target was missed and says why. If the narration is longer than `duration`,
+it stops and tells you the length the film needs. The film plays the mix, never the raw narration.
+You can't hear the result: report these numbers and ask the user to listen once on a phone speaker.

@@ -1,75 +1,66 @@
-# From voice to frames: the timing pipeline
+# From voice to frames: the clock
 
-## Frames
-- The film runs at **30 frames per second**.
-- The narration starts at frame **15** (0.5 s in), so the first frame is never a hard cut into speech.
-- A spoken word at `t` seconds sits at frame `15 + round(t × 30)`. `scripts/transcribe.py` prints this for every word.
+One clock runs the film: `src/timeline.ts`. You never edit it and you never type a frame number.
 
-## The cue table lives in `src/story.ts`
-Everything time-based is a named frame in ONE place. `Film.tsx` never contains a raw frame number.
-This means re-timing a beat is a one-line change, and you can read the whole film's timeline at a glance.
+## The three files it reads
+| File | Who writes it | What it holds |
+|---|---|---|
+| `src/timeline.json` | `voice.py` | each voiced line's start and end in seconds |
+| `src/lips.json` | `voice.py` | how open the mouth is, 30 times a second, for each line |
+| `beats.json` | you | the visual events, the tail, the music plan and the sound effects |
 
-```ts
-export const CUES = {
-  pipAppears: 296,   // "Pip"
-  flowerReveal: 515, // "red"
-  hearts: 700,       // "alive"
-  storm: 762,        // "storm"
-  batteryLow: 1021,  // "gone"
-  seeds: 1174,       // "seeds"
-  sweep1: 1281,      // "swept"
-  spring: 1444,      // "Spring"
-  green: 1553,       // "green"
-  life: 1682,        // "life"
-};
+Voice a line again and the whole film re-times itself: picture, captions, mouths and sound.
+
+## Beats
+```json
+{ "voice_start_s": 0.3, "tail_s": 1.8,
+  "beats": { "land": "start+0.4", "sulk": "miss+0.5", "see": "down-0.2", "pat": "down+1.4" } }
 ```
+A beat is a **time word**: `start`, `end`, a line (`miss`), a line's end (`miss.e`) or another beat,
+with an offset in seconds (`+0.5`, `-0.2`). Name a beat for what happens, not for when.
+- **Lead the word.** A change starts 2 to 6 frames before its word (`-0.1` to `-0.2`). An impact, a
+  lightning flash or a reveal lands on the word.
+- `voice_start_s` is where the narration starts. Keep it at 0.3 or less: the picture opens at its
+  peak and the voice follows at once.
+- `tail_s` is the hold after the last word: at least 1.5 s, 2 s when the last line must sink in.
+- The film's length is the last word plus the tail. For an exact length, change the script or the
+  pauses, not the picture.
 
-**Lead the word slightly.** Start a visual change 2–6 frames BEFORE its word, so it reads as the word
-lands. Big changes (lightning, a reveal) can land exactly on the word.
+## In code
+```ts
+const t = timeline();          // timeline("B") is hook variant B of an ad
+t.L.miss.s  t.L.miss.e         // a line's first and last frame
+t.B.sulk                       // a beat's frame
+t.at("see+0.4")                // any time word
+t.span(f, "rain", "see")       // 0..1 across a stretch        t.after(f, "see")  frames since a time
+t.talk(f, "miso")              // 0..1 mouth for that speaker   t.speaking(f, "miso")  true while they speak
+t.words  t.subs                // for Subtitles and captions    t.durationFrames  for Root.tsx
+```
+- A name that does not exist stops the build and lists the names that do. Fix the name.
+- In an ad with several hooks, a beat or a line that one variant does not have is `Infinity`: it never
+  happens there, so `f >= t.B.shout` is simply false. Ask with `t.has("shout")` when the picture
+  must differ.
+- `shots()` takes the same words: `{ at: "see-0.2", frame: ... }` with `at: t.at` in its options.
+- Tie a frame-0 pose to the clock too: `arc(f, -t.B.land, t.B.land, ...)` puts the top of a jump on frame 0.
 
-## Subtitles: `SUBS`
-`[startFrame, endFrame, text]` rows. Split lines into chunks of 4–10 words, as spoken. A chunk starts
-at its first word's frame and ends 2–8 frames after its last word, or where the next chunk starts.
-Keep the exact words the voice says.
+## Speakers
+A line a character says gets `"who": "miso"` in `script.json`. `t.talk(f, "miso")` then opens only that
+mouth, from the real recording. Lines without `who` are the narrator: no mouth moves.
 
-## Camera: `CAM`
-`[frame, centreX, centreY, zoom]` keyframes in the 1920 × 1080 world. Between two keyframes the
-camera eases in and out. Rules:
-- **One move per beat.** A slow push in, a drift, or a pull back. Never several moves at once.
-- Hold a keyframe twice (same values at two frames) for a calm moment; the scene still lives through
-  idle motion.
-- Wide shots for the world and the payoff, close shots for emotion and the turn.
-- On 9:16 and 4:5 the same world is cropped to the centre. How much of the 1920 × 1080 world you see
-  at zoom `z`:
+## Subtitles
+`<Subtitles f={f} words={t.words} width={W} height={H} />`. It pages the exact spoken words into
+lines of at most 42 characters, two rows at most, and holds a page through a short pause. Never
+type subtitle text or times by hand.
 
-  | Shape | Visible world width | Visible world height |
-  |---|---|---|
-  | 16:9 (1920 × 1080) | 1920 / z | 1080 / z |
-  | 9:16 (1080 × 1920) | **about 607 / z** (a third of the world at zoom 1) | 1080 / z |
-  | 4:5 (1080 × 1350) | 864 / z | 1080 / z |
+## The world's size
+The world is drawn in the film's own pixels: 1920 × 1080 for 16:9, 1080 × 1920 for 9:16, 1080 × 1350
+for 4:5. A framing is `[centreX, centreY, zoom]` in those pixels, or a box from the cast
+(`catBox(...).face`). At zoom `z` you see `width / z` by `height / z` of the world. To make the same
+story in another shape, lay the world out again for that shape: a vertical frame wants the subject
+bigger and things stacked, not a crop of the wide one.
 
-  So on 9:16 put the subject within ±300/z of the camera's `cx`, use zoom 1.2–2 for most shots, and
-  keep faces and the token above the subtitle band (the bottom ~25% of the frame: world y below
-  roughly `cy + 270 / z`).
-
-## Length
-`durationFrames` = the frame where the last word ends + about 75 frames (2.5 s) of tail. Fade to black
-over the last 20 frames (the template does this), and fade in from black over at most the first 10.
-If the user asked for an exact length (e.g. 25 s), use that instead: `durationFrames = seconds × 30`.
-
-## Example: the Little Robot cue table (59.5 s, 1785 frames)
-| # | Line | Frames (key words) | Picture |
-|---|---|---|---|
-| 1 | In a city made of steel and smoke… | 15–200 | Wide grey city, smoke, slow drift |
-| 2 | Every night… Pip swept the empty streets | 209–365 ("Pip" f296) | Night falls; push in to Pip under a lamp |
-| 3 | One morning, Pip found… never seen before | 379–494 | Grey morning; Pip stops, eyes wide |
-| 4 | …a little red flower, growing through a crack | 502–598 ("red" f520) | Close: the red flower, the only colour |
-| 5 | He didn't know what it was… alive | 605–722 ("alive" f704) | His LED eyes turn into hearts |
-| 6 | Then… the storm came | 735–795 ("storm" f768) | Sky darkens, lightning, rain |
-| 7 | Pip held his broom over the flower… | 796–950 | Broom as an umbrella; battery drains |
-| 8 | By morning, his battery was almost gone… | 956–1115 | Dawn; battery blinks red; flower stands |
-| 9 | And now… it was full of seeds | 1120–1200 | Petals fall; a glowing seed head |
-| 10 | So Pip did what he did best | 1208–1272 | Sunbeams; battery refills |
-| 11 | He swept… every seed into every crack | 1277–1430 | Pan as seeds arc into cracks |
-| 12 | Then spring came… the cracks turned green | 1435–1576 | Sprouts pop; sky turns blue; colour spreads |
-| 13 | The little robot who cleaned the city… | 1583–1712 | Glide to Pip and the blooming flower |
+## Looking at times
+`npm run sheet -- start land miss+0.3 see pat+0.4 end-0.5` renders those frames into `out/sheet.jpg`
+from one bundle and one browser. The same words work everywhere: in `beats.json`, in `shots()`, in the
+sheet and in the sound plan. `--pairs` adds the frame 0.2 s before and after each time; `--comp Ad-B`
+picks a composition; a file name first (`out/turn.jpg`) names the sheet.

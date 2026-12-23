@@ -1,0 +1,25 @@
+{
+  "voice_start_s": 0.3,
+  "tail_s": 1.8,
+  "beats": {
+    "land": "start+0.4",
+    "sulk": "miss+0.5",
+    "rain": "rain+0.3",
+    "see": "down-0.2",
+    "pat": "down+1.4"
+  },
+  "music": {
+    "bpm": 84, "key": "D", "seed": 3,
+    "sections": [
+      { "from": "start", "to": "rain", "mood": "curious" },
+      { "from": "rain", "to": "see", "mood": "sad" },
+      { "from": "see", "to": "end", "mood": "magic" }
+    ]
+  },
+  "sfx": [
+    { "file": "whoosh", "at": "start" },
+    { "file": "thud", "at": "land", "gain_db": -6 },
+    { "file": "sparkle", "at": "see" },
+    { "file": "boop", "at": "pat" }
+  ]
+}

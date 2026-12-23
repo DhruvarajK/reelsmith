@@ -1,0 +1,5 @@
+{"main": [
+ {"k": "ask", "who": "owner", "text": "Who orders a kitchen at midnight?", "s": 0, "e": 1.9},
+ {"k": "done", "who": "owner", "text": "It already answered him.", "s": 4.9, "e": 6.4},
+ {"k": "brand", "who": "vo", "text": "YourBrand. It answers. You sleep.", "s": 7.1, "e": 9.8},
+ {"k": "cta", "who": "vo", "text": "Try it free.", "s": 10.0, "e": 10.9}]}

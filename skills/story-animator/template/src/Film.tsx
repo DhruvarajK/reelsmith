@@ -1,74 +1,88 @@
 import React from "react";
 import { AbsoluteFill, Audio, staticFile, useCurrentFrame } from "remotion";
-import { CAM, CUES, STORY, SUBS } from "./story";
-import { camera } from "./kit/camera";
-import { Air, CastShadow, FilmFrame, Light, Plane } from "./kit/cinema";
-import { eback, ramp, rnd, wobble } from "./kit/helpers";
-import { Face, Glow, StoryDefs } from "./kit/parts";
+import { C, STORY } from "./story";
+import { timeline } from "./timeline";
+import { arc, pose } from "./kit/acting";
+import { pan, push, shots, to } from "./kit/camera";
+import { Cat, CatPose, catBox } from "./kit/cast";
+import { Air, CastShadow, Cel, FilmFrame, Plane, Pool, World, ell } from "./kit/cinema";
+import { EASE, ramp, rnd } from "./kit/helpers";
+import { Glow, Mood } from "./kit/parts";
 import { Subtitles } from "./kit/Subtitles";
 
-// STARTER SCENE. A tiny 6-second example that shows how a film is put together: a world drawn on
-// PLANES (depth, focus and air), ONE light that really falls on everything (Light, CastShadow), a
-// character with a face, a beat from CUES, subtitles from SUBS, film grain, and the audio mix.
-// Replace the world and the characters for each story, and keep the structure.
+// THE STARTER FILM: 14 seconds, and the pattern every film keeps. Read it top to bottom, then replace
+// the story. Nothing here is a frame number: every time is a voiced line (t.L.miss) or a beat from
+// beats.json (t.B.sulk). The cast is drawn and lit already; you write poses, shots and the world.
+const t = timeline();
+const { width: W, height: H } = STORY, GROUND = 850, HOME = 1120, PUDDLE = 890, SIZE = 1.8, MOON: [number, number] = [1470, 230];
 
-const MOON: [number, number] = [0.8, -0.75]; // where the light is, seen from the ground
-const STARS = Array.from({ length: 70 }, (_, k) => ({ x: rnd(`sx${k}`) * 2200 - 140, y: rnd(`sy${k}`) * 520 - 40, r: 0.7 + rnd(`sr${k}`) * 1.5, s: rnd(`ss${k}`) * 10 }));
-const GRASS = Array.from({ length: 70 }, (_, k) => ({ x: rnd(`gx${k}`) * 2300 - 200, h: 60 + rnd(`gh${k}`) * 130, b: (rnd(`gb${k}`) - 0.5) * 60 }));
-const PINES = Array.from({ length: 26 }, (_, k) => ({ x: rnd(`px${k}`) * 2600 - 340, h: 90 + rnd(`ph${k}`) * 130 }));
+// 1. POSES: what Miso does on each beat. pose() moves the eyes first, then the head, the body and the
+// tail, with a small move the other way before each change and one settle after it.
+type Act = CatPose & { facing: number; look: [number, number]; mood: Mood };
+const LEAP: Act = { facing: 0.8, look: [0.6, -0.8], mood: "o", sit: 1, paw: 1, squash: -0.16, lean: -16, tailUp: -0.6, earFlat: 0, headY: 0 };
+const MISS: Act = { ...LEAP, mood: "sad", paw: 0, squash: 0, lean: 0, tailUp: -0.5, look: [0.5, -0.7] };
+const SULK: Act = { ...MISS, facing: -0.7, look: [-0.2, 0.6], earFlat: 0.8, headY: 14 };
+const WET: Act = { ...SULK, look: [0.1, -0.9], mood: "worried", earFlat: 1, headY: 6 };
+const SEE: Act = { ...SULK, look: [-0.8, 0.7], mood: "o", earFlat: 0, headY: 8 };
+const PAT: Act = { ...SEE, mood: "happy", paw: 0.3, tailUp: 1, lean: -12, headY: 16 };
+const act = (f: number) => pose<Act>(f, [[0, LEAP], [t.B.land - 6, MISS, { antic: 0, dur: 8 }], [t.B.sulk, SULK, { dur: 14 }], [t.B.rain, WET], [t.B.see, SEE, { hold: 5 }], [t.B.pat, PAT, { dur: 7 }]]);
 
-const Buddy: React.FC<{ f: number }> = ({ f }) => {
-  const hop = f >= CUES.hop ? Math.sin(Math.min(Math.PI, ((f - CUES.hop) / 24) * Math.PI)) * 46 : 0, squash = 1 + 0.04 * wobble(f, 2);
-  return (
-    <g transform={`translate(860 ${812 - hop})`}>
-      <g transform={`scale(${1 / squash} ${squash})`}>
-        <path d="M -70,0 C -78,-90 -40,-140 0,-140 C 40,-140 78,-90 70,0 Z" fill="#e8bd8a" />
-        <g transform="translate(8 -80)"><Face f={f} seed={3} look={[0.8, -0.8]} mood={f >= CUES.hop ? "happy" : "smile"} /></g>
-      </g>
-    </g>
-  );
-};
+// 2. SHOTS: where each one starts, what it frames, at most one move. They cut hard. "face" is asked from
+// the cast, so the close-up frames her face wherever she stands.
+const S = shots([
+  { at: 0, frame: [1250, 470, 1.55], move: to([1200, 600, 1.3], 16, t.B.land - 8) }, // frame 0 is the peak: mid-leap, a paw at the moon; then follow her down
+  { at: "miss", frame: "face", fill: 0.4 }, // the feeling, close
+  { at: "rain", frame: [960, 560, 1], move: pan(-50) }, // the world answers, wide
+  { at: "see", frame: [930, 690, 1.6], move: push(1.06) }, // what she sees
+], { at: t.at, frames: { face: catBox({ x: HOME, y: GROUND, scale: SIZE, pose: MISS }).face }, width: W, height: H, end: t.durationFrames });
+
+const STARS = Array.from({ length: 70 }, (_, k) => ({ x: rnd(`sx${k}`) * 2300 - 190, y: rnd(`sy${k}`) * 560 - 40, r: 1 + rnd(`sr${k}`) * 2.2 }));
+const BUSHES = Array.from({ length: 9 }, (_, k) => ({ x: -200 + k * 290 + rnd(`bx${k}`) * 120, r: 90 + rnd(`br${k}`) * 90 }));
+const BLADES = Array.from({ length: 46 }, (_, k) => ({ x: rnd(`gx${k}`) * 2300 - 190, h: 70 + rnd(`gh${k}`) * 110, b: (rnd(`gb${k}`) - 0.5) * 70 }));
+const DROPS = Array.from({ length: 54 }, (_, k) => ({ x: rnd(`rx${k}`) * 2500 - 200, y: rnd(`ry${k}`) * 1300, v: 30 + rnd(`rv${k}`) * 14 }));
 
 export const Film: React.FC = () => {
-  const f = useCurrentFrame();
-  const { width, height } = STORY;
-  const cam = camera(f, CAM), P = { cam, width, height };
-  const moonIn = eback(ramp(f, 10, 40));
-  const fade = Math.max(1 - ramp(f, 0, 6), ramp(f, STORY.durationFrames - 20, STORY.durationFrames - 1));
-
+  const f = useCurrentFrame(), a = act(f);
+  const hop = arc(f, -t.B.land, t.B.land, [HOME - 110, GROUND], [HOME, GROUND], 260); // frame 0 is the top of the jump
+  const rain = ramp(f, t.B.rain, t.B.rain + 10), wet = EASE.arrive(t.span(f, "rain", "see")), ripple = ramp(f, t.B.pat + 4, t.B.pat + 30);
+  // lines with "who": "miso" in script.json would open her mouth: t.talk follows the real recording
+  const miso = <Cat f={f} x={hop.x} y={GROUND} scale={SIZE} facing={a.facing} look={a.look} mood={a.mood} mouth={t.talk(f, "miso")} pose={{ ...a, lift: hop.lift }} blink={[t.B.sulk, t.B.see]} />;
   return (
-    <AbsoluteFill style={{ backgroundColor: "#0b1030" }}>
-      <FilmFrame f={f} width={width} height={height}>
-        <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
-          <StoryDefs />
-          <defs>
-            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#10183c" /><stop offset="0.75" stopColor="#4a5a86" /></linearGradient>
-            <Light id="moonlight" from={MOON} color="#e4ecff" shade="#1c2350" round={24} rim={6} depth={0.85} />
-            <Light id="moonland" from={MOON} color="#b9c8f0" shade="#141a40" round={60} rim={3} rimPower={0.28} depth={0.7} texture={0.5} />
-          </defs>
-          <rect width={width} height={height} fill="url(#sky)" />
-          <Plane {...P} depth={8} focus={1} aperture={1}>
-            {STARS.map((s, k) => <circle key={k} cx={s.x} cy={s.y} r={s.r} fill="#fff8e0" opacity={0.35 + 0.35 * Math.sin(f * 0.08 + s.s)} />)}
-            <g transform={`translate(1430 250) scale(${moonIn})`}><Glow x={0} y={0} r={230} warm={false} opacity={0.8} /><circle r={58} fill="#fbf1d4" /></g>
+    <AbsoluteFill style={{ backgroundColor: C.skyTop }}>
+      <FilmFrame f={f} grain={0.4}>
+        {/* 3. THE WORLD: one light for everything, then planes from far to near */}
+        <World cam={S.cam(f)} light={{ from: [0.7, -0.7], color: C.moon, ambient: C.night, depth: 0.5 }}>
+          <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={C.skyTop} /><stop offset="0.8" stopColor={C.skyLow} /></linearGradient></defs>
+          <rect width={W} height={H} fill="url(#sky)" />
+          <Plane depth={8}>
+            {STARS.map((s, k) => <circle key={k} cx={s.x} cy={s.y} r={s.r} fill={C.moon} opacity={0.75 - rain * 0.5} />)}
+            <Glow x={MOON[0]} y={MOON[1]} r={330} color={C.moon} opacity={0.8} />
+            <Cel d={ell(MOON[0], MOON[1], 84)} fill={C.moon} offset={16} depth={0.1} rim={0} />
           </Plane>
-          <Plane {...P} depth={3.2}><path filter="url(#moonland)" d="M -600,760 C 100,560 600,690 1050,700 C 1500,710 1900,600 2600,720 L 2600,1500 L -600,1500 Z" fill="#33447a" /></Plane>
-          <Air width={width} height={height} color="#7f92bd" amount={0.5} />
-          <Plane {...P} depth={1.8}>
-            <g filter="url(#moonland)">{PINES.map((t, k) => <path key={k} d={`M ${t.x},${800 - t.h} l ${t.h * 0.2},${t.h * 1.1} h ${-t.h * 0.4} Z`} fill="#1d2c4c" />)}<path d="M -600,800 C 200,730 800,770 1300,790 C 1700,805 2100,770 2600,800 L 2600,1500 L -600,1500 Z" fill="#263963" /></g>
+          <Plane depth={3}><Cel d="M -500,690 C 150,540 650,650 1050,630 C 1500,610 1900,540 2500,670 L 2500,1400 L -500,1400 Z" fill={C.hillFar} offset={34} /></Plane>
+          <Air color={C.air} amount={0.4} />
+          <Plane depth={1.7}>{BUSHES.map((b, k) => <Cel key={k} d={ell(b.x, 850, b.r * 1.5, b.r)} fill={C.bush} offset={30} rim={4} />)}</Plane>
+          <Air color={C.air} amount={0.14} />
+          <Plane depth={1}>
+            <Cel d="M -500,838 C 300,812 900,846 1300,832 C 1700,820 2000,846 2500,834 L 2500,1500 L -500,1500 Z" fill={C.ground} offset={22} />
+            <Pool x={HOME + 60} y={GROUND + 24} rx={520} ry={90} opacity={0.3} />
+            <g opacity={wet}>
+              <ellipse cx={PUDDLE} cy={GROUND + 26} rx={210 * wet} ry={32 * wet} fill={C.water} />
+              <ellipse cx={PUDDLE - 50} cy={GROUND + 26} rx={50} ry={13} fill={C.moon} />
+              {ripple > 0 && ripple < 1 && [0, 0.35].map((d) => <ellipse key={d} cx={HOME - 100} cy={GROUND + 28} rx={30 + 150 * Math.max(0, ripple - d)} ry={5 + 22 * Math.max(0, ripple - d)} fill="none" stroke={C.moon} strokeWidth={4} opacity={1 - ripple} />)}
+            </g>
+            <CastShadow x={hop.x} y={GROUND + 4} length={0.3}>{miso}</CastShadow>
+            {miso}
           </Plane>
-          <Air width={width} height={height} color="#7f92bd" amount={0.22} />
-          <Plane {...P} depth={1}>
-            <path filter="url(#moonland)" d="M -600,850 C 300,770 800,800 1300,830 C 1700,850 2000,810 2600,840 L 2600,1500 L -600,1500 Z" fill="#2c4470" />
-            <CastShadow x={860} y={812} from={MOON}><Buddy f={f} /></CastShadow>
-            <g filter="url(#moonlight)"><Buddy f={f} /></g>
+          <Plane depth={0.6}>
+            {BLADES.map((g, k) => <path key={k} d={`M ${g.x},1100 q ${g.b * 0.3},${-g.h * 0.6} ${g.b},${-g.h} q ${-g.b * 0.5},${g.h * 0.5} ${14 - g.b},${g.h} Z`} fill={C.grass} />)}
+            {rain > 0 && DROPS.map((d, k) => { const y = ((d.y + f * d.v) % 1400) - 150; return <line key={k} x1={d.x} y1={y} x2={d.x - 12} y2={y + 54} stroke="#dfe6ff" strokeWidth={3} strokeLinecap="round" opacity={0.55 * rain} />; })}
           </Plane>
-          <Plane {...P} depth={0.55} aperture={9}>{GRASS.map((g, k) => <path key={k} d={`M ${g.x},1010 q ${g.b * 0.3},${-g.h * 0.6} ${g.b + 5 * wobble(f, k)},${-g.h} q ${-g.b * 0.5},${g.h * 0.5} ${12 - g.b},${g.h} Z`} fill="#0d1430" />)}</Plane>
-        </svg>
+        </World>
       </FilmFrame>
-      <Subtitles f={f} subs={SUBS} width={width} height={height} />
-      {/* The mix from scripts/mix.py already starts the voice at OFFSET (0.5 s), so it plays from frame 0. */}
+      {/* 4. TEXT AND SOUND sit outside the film frame: no grain on type */}
+      <Subtitles f={f} words={t.words} width={W} height={H} />
       {STORY.audio && <Audio src={staticFile(STORY.audio)} />}
-      <AbsoluteFill style={{ backgroundColor: "#000", opacity: fade }} />
     </AbsoluteFill>
   );
 };

@@ -1,0 +1,6 @@
+{"cast": {"owner": {"sarvam": "ashwin_en_sports", "say": "Rishi"}, "vo": {"sarvam": "girish_en_documentary", "say": "Daniel"}},
+ "lines": [
+  {"k": "ask", "who": "owner", "text": "Who orders a kitchen at midnight?", "pause": 3.0},
+  {"k": "done", "who": "owner", "text": "It already answered him.", "pause": 0.7},
+  {"k": "brand", "who": "vo", "text": "YourBrand. It answers. You sleep.", "pause": 0.2},
+  {"k": "cta", "who": "vo", "text": "Try it free.", "pause": 0}]}

@@ -1,9 +1,7 @@
-// STARTER: a 14-second, two-hook story ad so a fresh project renders straight away.
-// Replace the brand, the hook titles, the shots and src/Ad.tsx for every ad.
-// Times come from src/timeline.ts (src/timeline.json from voice.py + beats.json).
-import type { CamKey } from "./kit/camera";
+// STARTER: a 15-second, two-hook story ad, so a fresh project renders straight away.
+// Replace the brand, the hook titles, the colours and src/Ad.tsx for every ad. Times do not live here:
+// they come from the clock (src/timeline.ts: the voiced lines + beats.json), one set per hook variant.
 import type { Brand } from "./kit/ad";
-import type { Timeline } from "./timeline";
 
 export const SHAPES = {
   "16:9": { width: 1920, height: 1080 },
@@ -31,25 +29,16 @@ export const BRAND: Brand = {
   note: "No card needed",
 };
 
-// The sound-off hook per variant: names the situation, never repeats the spoken line.
+// The sound-off hook per variant: it names the situation and never repeats the spoken line.
 export const HOOK_TITLES: Record<string, string> = {
   A: "When Monday has *weather*",
   B: "This is *not* a forecast",
 };
 
-// Shots in world pixels (the world is drawn at the film's own size): [centreX, centreY, zoom]
-const SHOTS = { wide: [540, 1000, 1.0], close: [540, 1000, 1.5], product: [700, 1050, 1.4] } as const;
-const k = (f: number | null, s: keyof typeof SHOTS, z = 1): CamKey | null => (f === null ? null : [f, SHOTS[s][0], SHOTS[s][1], SHOTS[s][2] * z]);
-
-export const camKeys = (t: Timeline): CamKey[] => {
-  const B = t.B as Record<string, number>;
-  return [
-    k(0, "close"),
-    k(t.L.problem.s - 1, "close", 1.08),
-    k(t.L.problem.s, "wide"), // a hard cut: two keys one frame apart
-    k(B.reveal - 10, "wide", 1.05),
-    k(B.reveal + 6, "product"),
-    k(B.sun + 20, "wide"),
-    k(B.end, "wide", 1.04),
-  ].filter((x): x is CamKey => x !== null);
+// The colour story: a grey wet street, then the same street in the sun. The brand colour appears only
+// on the product (and the end card), so the eye finds it at once.
+export const C = {
+  rain: { sky: "#6f7fa6", low: "#a9b4cf", far: "#7785ad", mid: "#5d6b96", ground: "#8a94b4", light: "#e6ecfa", shade: "#27305e" },
+  sun: { sky: "#6cc3f5", low: "#d8f1ff", far: "#9ad0e8", mid: "#62b383", ground: "#f2ddb0", light: "#fff4cf", shade: "#3a4a90" },
+  coat: "#f2b632", cloud: "#6d7896", leaf: "#3f9a55", petal: "#ff7aa2",
 };

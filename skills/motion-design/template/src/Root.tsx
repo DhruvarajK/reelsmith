@@ -1,7 +1,13 @@
 import React from "react";
 import { Composition } from "remotion";
+import * as board from "./board";
 import { Film } from "./Film";
-import { FPS, SCENES, SIZE } from "./board";
+import { check, marks, sheet, stage, timeline } from "./kit";
 
-const total = SCENES.reduce((a, s) => a + Math.round(s.seconds * FPS), 0);
-export const RemotionRoot: React.FC = () => <Composition id="Film" component={Film} {...SIZE} fps={FPS} durationInFrames={total} />;
+// A board may also export BPM (scenes can then be `beats` long) and SNAP (every scene rounds to a whole beat).
+const { FPS, SCENES, SIZE, STYLE } = board, opt = { bpm: (board as { BPM?: number }).BPM, snap: (board as { SNAP?: boolean }).SNAP };
+stage(FPS, SIZE.width);
+check(SCENES, STYLE, SIZE, FPS, opt); // a wrong board stops here, with the reason
+const total = timeline(SCENES, FPS, opt).reduce((a, o) => a + o.len, 0);
+// marks: every moment by name, in seconds (`npm run marks`, and the sound cues read them). sheet: the frames `npm run sheet` shows.
+export const RemotionRoot: React.FC = () => <Composition id="Film" component={Film} {...SIZE} fps={FPS} durationInFrames={total} defaultProps={{ marks: marks(SCENES, FPS, opt), sheet: sheet(SCENES, FPS, opt) }} />;

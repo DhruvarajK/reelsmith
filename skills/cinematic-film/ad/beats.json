@@ -1,0 +1,2 @@
+{"voice_start_s": 0.1, "tail_s": 2.6,
+ "beats": {"wide": "ask.e+0.15", "buzz": "ask.e+0.6", "read": "ask.e+1.0", "relief": "done+0.25", "card": "brand-0.15"}}

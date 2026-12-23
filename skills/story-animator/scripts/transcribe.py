@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Word-level timestamps for the narration, so every animation beat can land on the spoken word.
+"""Word-level timestamps for a narration you did NOT make with voice.py (a recording, a file from a
+client), so beats can still land on the spoken word. voice.py already writes exact line times to
+src/timeline.json; you do not need this for a voice it made.
 
-usage:  python transcribe.py public/audio/narration.mp3 [--offset 15] [--fps 30] [--lang en] [--model small]
+usage:  python transcribe.py public/audio/narration.mp3 [--offset 3] [--fps 30] [--lang en] [--model small]
 writes: <audio>.words.json  ([{"w": word, "s": start_s, "e": end_s}, ...])
 prints: one line per sentence-ish chunk with its start/end in seconds AND in film frames
         (frame = offset + round(seconds * fps)), ready to paste into src/story.ts.
@@ -14,7 +16,7 @@ warnings.filterwarnings("ignore")  # faster-whisper prints harmless mel_spec Run
 
 ap = argparse.ArgumentParser()
 ap.add_argument("audio")
-ap.add_argument("--offset", type=int, default=15, help="frames of silence before the narration starts in the film")
+ap.add_argument("--offset", type=int, default=3, help="frames before the narration starts in the film (voice_start_s x fps; 0.1 s = 3)")
 ap.add_argument("--fps", type=int, default=30)
 ap.add_argument("--lang", default="en")
 ap.add_argument("--model", default="small", help="tiny / base / small / medium (bigger = slower, more accurate)")

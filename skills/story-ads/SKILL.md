@@ -1,6 +1,6 @@
 ---
 name: story-ads
-description: Make short animated story ADS that promote a product: a funny, hooked 20–45 second cartoon where a relatable character has a very specific problem, the product is the turn of the story, and the ending pays off the hook, with an end card and one call to action. Every frame is drawn in code (Remotion, built on the story-animator skill), narrated with Sarvam, ElevenLabs or a free Mac voice, with code-made music and comic sound effects, word-highlighted captions, and 2–3 hook variants to A/B test. Use whenever someone wants a promo video, product ad, Reel/Short/TikTok ad, story-based marketing video, brand mascot video or launch video for their app, service or product, e.g. "make a funny 30-second ad for my invoicing app" or "turn our product into a story video people watch to the end".
+description: Make short animated story ADS that promote a product: a funny, hooked 20–45 second cartoon where a relatable character has a very specific problem, the product is the turn of the story, and the ending pays off the hook, with an end card and one call to action. Every frame is drawn in code (Remotion, built on the story-animator skill), narrated with a Sarvam voice (a free Mac voice for drafts, ElevenLabs as an option), with code-made music and comic sound effects, word-highlighted captions, and 2–3 hook variants to A/B test. Use whenever someone wants a promo video, product ad, Reel/Short/TikTok ad, story-based marketing video, brand mascot video or launch video for their app, service or product, e.g. "make a funny 30-second ad for my invoicing app" or "turn our product into a story video people watch to the end".
 ---
 
 # Story Ads
@@ -35,7 +35,8 @@ see `NOTICE.md`. A complete worked ad with three hooks is in `examples/brekko/`.
 7. **One call to action**, on an end card held for at least 2.5 s.
 8. **Lit and shot, not flat.** Light on the characters and the product, depth, close-ups
    (story-animator's `references/cinematography.md`, `kit/cinema.tsx`). For a 3D or movie-like ad keep this
-   skill's strategy, script and hooks (Steps 1–3, 6b) and build the picture with **cinematic-film**.
+   skill's strategy, script and hooks (Steps 1–3, 6b) and build the picture with **cinematic-film**
+   (`references/ads.md` there: the same `script.json`, `beats.json` and time words, with 3D people who talk).
 9. **Drawn in code.** The only outside images allowed are the brand's own assets that the user gives
    you (their logo SVG, their app screenshots). Never generate or download images or footage.
 10. **Be honest about cost and limits.** Say what costs money before you spend it. You can't hear or
@@ -45,10 +46,10 @@ see `NOTICE.md`. A complete worked ad with three hooks is in `examples/brekko/`.
 - `<skills>/story-animator/template` and `<skills>/story-animator/scripts` exist (this skill reuses them).
   If not, ask the user to install story-animator too.
 - Node 18+, ffmpeg, Python 3 (same as story-animator's Step 0).
-- A voice: **Sarvam** (`SARVAM_API_KEY`, Bulbul v4 Flash, Indian English and 10 Indian languages),
-  **ElevenLabs** (`ELEVENLABS_API_KEY` or its connector), or **macOS `say`** (free, fine for drafts).
-  Check `docs.sarvam.ai` for the newest Bulbul model and voices before a new ad. Never print a key or
-  write it into the project; read it from the environment.
+- A voice: **Sarvam** is the default (`SARVAM_API_KEY`, Bulbul v4 Flash, Indian English and 10 Indian
+  languages). Draft with the free Mac voice (`--provider say`). ElevenLabs is an option
+  (story-animator's `references/voice-and-sound.md`). Never print a key or write it into the project;
+  read it from the environment or a `.env` file.
 
 ## Step 1: The brief
 Read `.agents/product-marketing.md` (or `.claude/product-marketing.md`) first if it exists: it is the
@@ -91,56 +92,71 @@ Produce all of this in one message and wait for an OK (unless told to just go):
 ```bash
 cp -R <skills>/story-animator/template ./<ad-name>
 cp -R <skills>/story-ads/template/. ./<ad-name>/
-cd <ad-name> && rm -f src/Film.tsx && npm install
+cd <ad-name> && rm -f src/Film.tsx && npm install && npm pkg set config.skills="<skills>"
 ```
-The overlay adds `src/timeline.ts` (the clock; don't edit), `src/Root.tsx` (one composition per
-variant: `Ad-A`, `Ad-B`...), a starter `src/Ad.tsx` and `src/story.ts`, `script.json`, `beats.json`,
-`render_all.sh` and a `tsconfig.json` that allows JSON imports. The ad parts live in
-`src/kit/ad.tsx` (from story-animator's template). Pick the shape in `story.ts` (default 9:16).
+If another film project is on this computer, link its `node_modules` instead of installing. The base
+template brings the kit and the clock (`src/timeline.ts`; don't edit). The overlay adds `src/Root.tsx`
+(one composition per variant: `Ad-A`, `Ad-B`...), a starter `src/Ad.tsx` and `src/story.ts`,
+`script.json`, `beats.json`, `render_all.sh` and `render_hooks.sh`. Pick the shape in `story.ts`
+(default 9:16).
+
+**Start from the starter.** `src/Ad.tsx` is a finished ad in about 100 lines: poses on beats, shots,
+a lit street, a person from the cast, the product as a `Blob` in the brand colour, the hook title, the
+captions and the end card. Read it, keep its parts, replace the story.
 
 ## Step 5: Voice it
-Write `script.json` (format in `references/production.md`; hook lines carry `"variant": "A"`), tell the
-user the cost, then:
+Write `script.json` (format in `references/production.md`; hook lines carry `"variant": "A"`, a line a
+character says carries `"who"`), run story-animator's `script_check.py` on it, tell the user the cost, then:
 ```bash
-python3 <skills>/story-animator/scripts/voice.py script.json
+python3 <skills>/story-animator/scripts/voice.py script.json --provider say   # free draft: timing only
+python3 <skills>/story-animator/scripts/voice.py script.json                  # Sarvam, when the script is settled
 ```
-It voices each line once, builds one narration per variant, and writes `src/timeline.json` with every
-line's start and end. Unchanged lines come from a cache, so re-timing pauses or fixing one line costs
-almost nothing. For a free draft (an animatic) use `"provider": "say"`.
+It voices each line once, builds one narration per variant, and writes `src/timeline.json` (every
+line's start and end) and `src/lips.json` (the mouth, from the recording). Unchanged lines come from a
+cache, so re-timing a pause or fixing one line costs almost nothing.
 
-## Step 6: Spec, beats, camera, and the look frame
+## Step 6: Spec, beats, shots, and the look frame
 0. Write `SPEC.md` (story-animator's `references/spec.md`; a filled-in one is in
    `examples/brekko/SPEC.md`): every adjective as a number, every shot with its framing and its one
    hero move, and the BANNED list (a dark or calm opening, a small subject, "POV:" titles, faces under
    text, moods that snap...).
 1. Write `beats.json`: one named beat per visual event, as a line plus an offset (`"crash": "tue.e+0.5"`),
    per variant where needed (`{"A": "hookA+0.1"}`). The picture AND the sound read this file, so they
-   can't drift apart, and each hook variant re-times itself.
-2. In `story.ts`: `BRAND`, `HOOK_TITLES` (the sound-off hooks, `*accent*` words), and `camKeys(t)`
-   (shots as `[cx, cy, zoom]`, hard cuts as two keys one frame apart). Frame every shot so faces and the
-   product sit in y 450–1050: the hook title owns the top of the safe area, the captions its bottom.
-3. Draw the **product reveal** frame first: the product legible, in brand colours, inside the safe band
-   (`safeArea()`), the character's reaction visible. Check it against story-animator's
-   `references/visual-style.md` and fix it before animating everything.
+   can't drift apart, and each hook variant re-times itself. A beat one variant does not have never
+   happens there (`t.has("shout")` asks).
+2. In `story.ts`: `BRAND` and `HOOK_TITLES` (the sound-off hooks, `*accent*` words). In `Ad.tsx`: the
+   shots, with `shots([{ at: "reveal-0.4", frame: [cx, cy, zoom] }, ...])`. They cut hard. Frame every
+   shot so faces and the product sit in y 450–1050: the hook title owns the top of the safe area, the
+   captions its bottom.
+3. Draw the **product reveal** frame first: the product legible, in brand colours, inside the safe band,
+   the character's reaction visible. Look at it (`npm run sheet -- --comp Ad-A reveal+0.4`), check it
+   against story-animator's `references/visual-style.md` and fix it before animating everything.
 
 ## Step 6b: Build the hooks first, get them approved
 Animate only the hooks (up to the first body line), render `./render_hooks.sh` (a ~20 s reel of
-the openings plus `out/hook_<V>.mp4`), check frame 0 of each as a still against the scroll-stop
-scorecard, and send the reel for an OK before building the body. If the user's team says a hook is
+the openings plus `out/hook_<V>.mp4`), run `python3 <skills>/story-animator/scripts/review.py out/hook_<V>.mp4`
+on each (frame 0, sound at 0.0 s, shots in the first 5 s), give each a cold read (a stranger, sound off, 3 s:
+what is this about?), and send the reel for an OK before building the body. If the user's team says a hook is
 weak, go back to the hook lab, not to the body.
 
 ## Step 7: Build the whole ad
-Write `src/Ad.tsx` beat by beat. From `kit/ad.tsx`: `HookTitle`, `AdCaptions` (word-highlighted),
-`EndCard`, `PhoneFrame`, `Impact`, `SpeedLines`, `SweatDrop`, `Exclaim`, `Bubble`, `Zzz`, `shake()`,
-`frameTransform()`, `safeArea()`. From story-animator's kit: `camera()`, `ramp/eio/eback`, `Face`,
-`Glow`, and the acting helpers in `kit/acting.tsx`: `take()` on every mood change and reaction,
-`keyed()` mood states, `lag()` so parts follow the lead, `spring()` for anything with mass (rules in
-story-animator's `references/motion-and-acting.md`). Use `t.B.<beat>` and `t.L.<line>` for every
-time; never type a frame number. Comedy timing (holds, takes, the beat before the punchline) is in
-`references/comedy.md`.
+Write `src/Ad.tsx` beat by beat, in the starter's parts.
+- **Cast and acting** (story-animator's `kit/cast.tsx`, `kit/acting.tsx`): `Person`, `Cat`, `Blob`, played
+  with `pose()` on the beats, `walk()` for planted feet, `arc()` for a hop or a throw,
+  `mouth={t.talk(f, who)}`. Rules in story-animator's `references/motion-and-acting.md`; comedy timing
+  (holds, the beat before the punchline) in `references/comedy.md`.
+- **The world** (`kit/cinema.tsx`): `<World cam light>`, `<Plane depth>`, every shape a `Cel`. Change
+  the light when the story turns.
+- **Ad parts** (`kit/ad.tsx`): `HookTitle`, `AdCaptions` (word-highlighted, paged by clause),
+  `EndCard`, `PhoneFrame`, `Impact`, `SpeedLines`, `SweatDrop`, `Exclaim`, `Bubble`, `Zzz`, `shake()`.
+  The title, the captions and the end card stay still once they land.
+- **The product is a character or a lit object,** never a flat logo: a `Blob` in `BRAND.color` with
+  the product's one recognisable detail drawn on it, or your own `Cel` drawing. The brand's own logo
+  SVG and screenshots go on the end card and inside `PhoneFrame`.
+- Use `t.B.<beat>`, `t.L.<line>` and time words for every time; never type a frame number.
 - Typecheck often: `npx tsc --noEmit -p .`
-- Check each variant with stills at every beat:
-  `npx remotion still src/index.ts Ad-A out/check.png --frame=<n>` and LOOK at them.
+- Look at every beat of each variant: `npm run sheet -- --comp Ad-A start problem+0.4 reveal+0.3 end-1`
+  (`--pairs` on a cut or a fast move). The body is shared, so check it on one variant and the hooks on each.
 
 ## Step 8: Sound
 Add the music plan and the effects to `beats.json` (moods: warm, playful, mischief, curious, tense, sad,
@@ -148,16 +164,19 @@ magic, triumph, lullaby, sting, stop; effects: `python3 <skills>/story-animator/
 ```bash
 python3 <skills>/story-ads/scripts/ad_audio.py
 ```
-It writes `public/audio/mix_<V>.wav` per variant and prints how far the background sits under the voice.
-Aim for **12–15 dB** for ads (the comic effects are part of the joke), never closer than 10. An effect
-goes just before or after a key word, never on it. Free: no credits, no licences.
+It writes `public/audio/mix_<V>.wav` per variant, mastered to -14 LUFS, with the music and effects solved
+to sit **13 dB** under the voice (the comic effects are part of the joke) and ducked while someone speaks.
+An effect lands on the frame of its action (`"peak_at"` for a whoosh or a riser); if that frame is a key
+word, move the action, not the sound. Free: no credits, no licences.
 
 ## Step 9: Render and deliver
-1. `./render_all.sh` → `out/ad_A.mp4`, `out/ad_B.mp4`... plus a cover frame for each.
+1. `./render_all.sh --draft` if you want to watch the timing first (one bundle, a third of the size,
+   for review only). Then `./render_all.sh` → `out/ad_A.mp4`, `out/ad_B.mp4`... plus a cover frame for
+   each. It bundles once for all variants; `./render_all.sh B` renders one.
 2. **Review with measurements:** `python3 <skills>/story-animator/scripts/review.py out/ad_<V>.mp4` for
    each variant. It measures frame 0 (brightness, detail), dead stretches, sound on frame 0, loudness,
    the drop before the loudest hit and whether the hook title is on long enough, and writes
-   `review/ad_<V>/` with `phone.jpg` and `safe.jpg` (key frames with the TikTok/Reels/Shorts UI shaded
+   `review/ad_<V>/` with `phone_<n>.jpg` and `safe_<n>.jpg` (key frames with the TikTok/Reels/Shorts UI shaded
    red). Look at both; nothing that must be read, no face and no product may sit in red.
 3. Run film-finish's `slop_check.py` on each variant, then review as a stranger and write `REVIEW.md` with P0/P1/P2 notes (`references/qa.md`); fix every P0,
    render again and re-run `review.py`. Then go through the rest of `references/qa.md` (hook,
@@ -181,5 +200,6 @@ landing page doesn't continue the ad. Change one thing per round and keep a shor
 - `references/platforms.md`: shapes, safe areas, lengths, captions, post-copy limits, disclosure.
 - `references/production.md`: the project files, `script.json`, `beats.json`, voices, music, effects, variants.
 - `references/qa.md`: the checklist before delivery, and how to write `REVIEW.md`.
-- story-animator's `references/spec.md` (the spec and the BANNED defaults) and
-  `references/motion-and-acting.md` (eases, holds, cuts, takes, offset parts).
+- story-animator's `references/spec.md` (the spec and the BANNED defaults),
+  `references/motion-and-acting.md` (curves, poses, walks, faces, holds, cuts),
+  `references/cinematography.md` (light, planes, shots) and `references/pipeline.md` (the clock).

@@ -32,6 +32,10 @@ Adapted from marketingskills' `marketing-psychology`, `copywriting` (with its AI
 - **"Now you can..." test** for the benefit line: it must be compelling AND true.
 - **Ration the punch:** one or two punchy lines per ad. The rest are plain and concrete.
 - **Short lines, one picture each.** If a line can't be drawn, rewrite it.
+- **Never describe the picture.** The voice says what the shot can't show: a name, a reason, a time,
+  what happens next. "The cat pushes the cup" over a cat pushing a cup is a wasted line.
+- **Say it and show it.** The message works best in the audio AND in text (1.8x, Meta Dec 2025):
+  captions for every line, the product's name readable in the picture.
 - **Claims stay exact.** Don't drop conditions ("up to 40% off annual plans" never becomes "40% off"),
   don't turn an implication into a fact, don't bring back a claim the user removed.
 - **Dialogue that looks like a real customer** is labelled as a dramatization. Never attribute an
@@ -64,8 +68,13 @@ Value = (dream outcome × likelihood it works) ÷ (time to result × effort). Th
 - cut time and effort: the first step is tiny ("Start free", "Tap to get 20% off").
 
 **CTA formula:** verb + what they get + qualifier: "Get 20% off your first month", "Start free, no
-card", "Book a 10-minute demo". Avoid "Learn more" and "Sign up". Say it once in the narration and show
-it on the button. Use words that can't be misheard by a TTS voice or by captions.
+card", "Book a 10-minute demo". Avoid "Learn more" and "Sign up". Say it once in the narration AND show
+it on the button: a CTA that is heard and seen is what both YouTube (ABCD) and Meta (1.9x for a clear
+CTA, Dec 2025) report. Use words a synthetic voice can't mangle and a caption can't misspell.
+
+**Measure the words:** `script_check.py --brand "<name>"` flags AI tells, told feelings, lines that
+describe the picture, claims that need proof and a last line that is not an action, before any
+voice is paid for.
 
 **Never:** fake countdowns, "only 3 left" lies, "limited time" with no limit, "worth ₹X" with nothing to
 compare, "100% guaranteed" without terms, "secret", "what they don't want you to know".

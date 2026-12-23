@@ -6,43 +6,77 @@
    Change the ground between scenes to mark a turn; do not add gradients to make a ground interesting.
 2. **Type.** One family, used with conviction. Pick for the subject's voice: a grotesque with a width axis
    (Archivo, Roboto Flex) for machines and sport; a sharp serif for law, food, books; a mono only for actual code
-   or ledgers. Install with `npm i @fontsource-variable/<name>` (or `@fontsource/<name>`) and set `STYLE`.
-   Give it **one behaviour** and repeat it: width opens, letters roll, lines are typed, a word is underlined by hand.
+   or ledgers. Install with `npm i @fontsource-variable/<name>` (or `@fontsource/<name>`, importing only the
+   weights you set) and set `STYLE`. A font that is not loaded stops the render and says so.
+   Give it **one behaviour** and repeat it: the width opens (`stretch`), a bar wipes behind the hot word
+   (`STYLE.hot: "bar"`), a rule is drawn under it (`"under"`), lines track in (`STYLE.reveal: "track"`), lines are typed.
 3. **One idea.** A shape or motion that belongs to this subject and links the scenes: perforations for a
-   stamp or film, a ruler for a tailor, a queue for a ticket app, a caret for a writing tool.
-4. **Tempo.** Uneven. Short, short, long. One scene holds still long enough to feel brave.
+   stamp or film, a ruler for a tailor, a queue for a ticket app, a caret for a writing tool. It lives in an
+   `own` scene, or in the board's `OVER` layer when it must stay on screen from scene to scene.
+4. **Tempo.** Uneven. Short, short, long. One scene holds still long enough to feel brave. With music, export
+   `BPM` and give scenes `beats`, so every cut is on a beat (at 120 bpm a beat is half a second).
 
 ## Layout
 - Type is either big (it fills the width) or small (2-3% of the height). The middle sizes look like a web page.
-- Align to one edge and stay there. Centre only a single mark or number.
-- Leave whole areas empty on purpose. A margin of 7% of the short side, and nothing crosses it by accident.
+- Align to one edge and stay there. Centre only a single mark or number. Big type is set optically: the kit
+  moves it left by the blank space inside its first letter, so it stands on the same edge as the small type.
+- Leave whole areas empty on purpose. Nothing crosses the margin by accident: long text shrinks to a floor,
+  then wraps. `balance("a long line of words", 2)` breaks a line evenly.
 - One focal point per scene. If two things move, the second starts later and travels half as far.
+
+| Shape | Size | Where things may be read |
+|---|---|---|
+| 16:9 | 1920 x 1080 | 4.7% in from the sides, 8.4% from top and bottom |
+| 1:1, 4:5 | 1080 x 1080, 1080 x 1350 | 7% of the width in from every side |
+| 9:16 | 1080 x 1920 | from 13.5% to 65% of the height, 8% in from the left, 12.5% from the right |
+
+On 9:16 the app's header, caption and buttons cover the rest. Grounds and full clips still fill the frame.
+Kit scenes keep to this already. An `own` scene and `OVER` are given the same area as `box`.
 
 ## Motion
 | Role | Curve | Frames at 30 fps |
 |---|---|---|
-| Arrive | `EASE.arrive`, most of the distance at once, long settle | 14-22 |
-| Leave | `EASE.leave`, accelerating, never slowing | 6-10 |
+| Arrive | `EASE.arrive`: most of the distance at once, long settle | `DUR.m` to `DUR.l` (16-24) |
+| Leave | `EASE.leave`: accelerating, never slowing | 70% of the entrance it undoes |
 | Move inside the frame, camera | `EASE.move` | 18-30 |
-| Big plates | `EASE.heavy` | 14-22 |
-| Counters in use, playheads, scrolls | `EASE.even` | any |
+| Whole plates, wipes, a pushed scene | `EASE.heavy` | 18-22 |
+| A highlight, a press, a swap | `EASE.snap` | `DUR.xs` to `DUR.s` (6-10) |
+| A dot or a badge, nothing bigger | `EASE.back`, or `spring(f, fps, 0.4, 0.15)` | `DUR.s` |
+| Counters in use, playheads, drift, opacity, colour | `EASE.even` | any |
 
+- **Length follows distance.** `DUR.xs` 6, `s` 10, `m` 16, `l` 24, `xl` 36 frames, from a dot to the whole frame,
+  or `dur(px)`. They are the same in seconds at any FPS. Too long is the commoner mistake.
+- **Stagger overlaps.** At most 2 frames between things and 15 for the whole row (`stagger(n)`, `Stagger`).
+  Nothing waits for the thing before it to finish.
+- **One direction per piece.** Things leave the way they came. Paths do not cross.
+- **Everything that comes in goes out.** Before a hard cut the text leaves and the cut lands on an empty
+  ground. The kit does this (`exit: "drop"`); in an `own` scene pass `out` to every part.
 - Things come **from** somewhere: from behind an edge, out of another object, through the side of the frame. A
   fade is what you use when you have no idea where it came from.
-- Join scenes: the end position of one thing is the start position of the next (a caret becomes a frame, a bar
-  becomes a floor, a full stop becomes a ball). One such join is worth ten transitions.
-- After it lands, type is still. Life comes from the next thing happening.
-- 9:16: the kit already keeps scenes between 11% and 80% of the height, clear of the app's buttons. In an `own` scene, do it yourself.
+- Position and scale may overshoot a little. Text, opacity and colour never do: bounce 0.
+- **After it lands, type is still.** Film, pictures and charts get one slow drift, scale 1 to 1.015 over the
+  scene, one way (`Drift`). Nothing floats up and down while it waits.
+- **Transitions are a budget.** The hard cut, on a beat or a word, is the default. A 20 s piece has two or three
+  kinds, and ONE hero join: the end position of one thing is the start position of the next (a caret
+  becomes a frame, a bar becomes a floor, a full stop becomes a ball). That join is worth ten transitions.
+- **Blur only what is fast.** The kit blurs a pushed scene along its travel and nothing else. In an `own` scene,
+  anything crossing more than 4% of the frame width in a frame needs blur or a 1-3 frame stretch behind it.
+- **Sound lands with the picture.** A hit goes on the frame the move lands (`3.land`), never before it; up to
+  3 frames late cannot be seen. A whoosh peaks on the cut, so it starts before it (`"at": "5-0.7", "to": "5"`).
 
 ## Data
 To scale or not at all. Bars start at zero. Labels sit on the things, not in a legend. One series in the accent: the one
 the sentence is about. Say the source on screen. The title states the finding ("Six shots. No two the same
-length."), not the topic ("Shot lengths").
+length."), not the topic ("Shot lengths"). Names come first, then the bars, then each value as its bar lands.
+A number counts once, for about a second, easing out, in tabular figures, and takes the accent when it lands.
 
 ## What makes motion graphics look generated
 Cut each of these on sight unless the brand itself uses it:
 - dark navy or black with a purple-blue glow; mesh gradients; glass cards; grid lines fading into the distance;
 - everything centred, everything fading and sliding up 20 px with the same timing;
+- the same default ease on every move; everything entering at once; nothing ever leaving;
+- a different transition at every cut, random directions, glitch and light-leak presets;
+- bouncy springs on text; things that float or pulse while they wait;
 - particles, orbs, sparkles, light sweeps across a logo, lens flares;
 - three cards with an icon each; icons from a stock set; emoji as illustration;
 - numbers that flicker through random digits; counters on numbers nobody asked about;

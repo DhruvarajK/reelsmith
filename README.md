@@ -52,7 +52,7 @@ If you already know what you want, go straight to the right skill:
 | Skill | Makes |
 |---|---|
 | [video-director](skills/video-director/SKILL.md) | A plan, when you're not sure what kind of video you need |
-| [cinematic-film](skills/cinematic-film/SKILL.md) | Short films with 3D characters, real lenses and film colour |
+| [cinematic-film](skills/cinematic-film/SKILL.md) | Short films and movie-style ads with 3D characters who act and talk, real lenses and film colour |
 | [motion-design](skills/motion-design/SKILL.md) | Promos, launches and explainers built from type, charts and app screens |
 | [story-animator](skills/story-animator/SKILL.md) | Narrated 2D stories, such as fables, kids' stories and festival greetings |
 | [story-ads](skills/story-ads/SKILL.md) | 20-45 second ads, with 2-3 different openings to test |

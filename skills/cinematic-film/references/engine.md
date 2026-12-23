@@ -5,13 +5,14 @@ Everything must be a pure function of `t`: the camera samples time *between* fra
 
 ## A shot
 ```ts
+const set = once(world);                       // the world is built ONCE; every shot films the same one
 export const close: Build = async () => ({
-  ...(await world({ radius: 3 })),
+  ...(await set()),
   lens: (t) => operate(t, [{ t: 0, pos: [1.1, 1.36, -1.7], look: [0, 1.3, 0], mm: 75, focus: [0, 1.34, .14], fstop: 2.2 }]),
 });
 ```
 `operate(t, keys)`: add a second key `{ t, pos, ... }` to move; each key states only what changes.
-`handheld(lens, t, amount)`. Beside `lens` a shot may set `samples: 64` (default 24): only for big bright blur or fast action. `focus` is a point or a distance; a second key with another focus is a rack focus.
+`handheld(lens, t, amount)`. A key may carry `ease`: `EASE.arrive` (a push-in coming to rest), `EASE.move` (A to B), `EASE.snap` (a whip), `EASE.even` (a drift that must not stop at the cut). Beside `lens` a shot may set `samples: 64` (default 24): only for big bright blur or fast action. `focus` is a point or a distance; a second key with another focus is a rack focus.
 In `story.ts`: `CUTS = [{ name, seconds, shot, start, over }]`, `FRAME` (scope, flat, 16:9, 4:5, 9:16), `LOOK`
 (natural, winter, amber, silver, sixteen, mono; override any value, e.g. `{ ...LOOKS.winter, exposure: 0.5 }`).
 
@@ -40,6 +41,41 @@ Walking: `walk` = steps so far, and move `root` by `stride` per step. Hold a pro
 `rig.bones.handR.getWorldPosition(v)` after `act` and `root.updateMatrixWorld(true)`, or `rig.hang("handR", mesh, at)`.
 Design for silhouette first: exaggerate two features, leave the rest plain. Never two people with the same numbers.
 
+## Acting on a clock (`cine/perform.ts`)
+You write what the character thinks and when. `perform` adds what an animator adds by hand: eyes first, lids a
+frame later, head after 3 frames, body after 5, arms last; a blink where the thought changes; a small move the
+other way before a big one (`take`); head and body overshoot a little and settle, eyes never do.
+```ts
+const head: V3 = [0, ana.eyeAt, 0], cup = gaze(head, [0, .8, .5]), door = gaze(head, [-2, 1.5, 1.6]);
+const cues: Cue[] = [
+  [0, ["think", cup]],                                   // a named face from POSES + changes
+  [1.1, ["shock", door], { take: 1, blink: false }],     // a real reaction: 3 frames of anticipation, no blink
+  [3.8, { smile: .5 }, { dur: 2 }],                      // only what changes; twice as slow
+];
+update: (t) => { const a = twos(t); ana.act(a, add(perform(a, cues, POSES), gesture(a, speaking), { mouth, armR })); }
+```
+- `POSES`: rest listen think hope happy proud worried sad tired shock fear angry doubt smug wince. Use half of one: `["sad", { slump: .2 }]`.
+- `gaze(head, target, facing, headShare)` = the `turn / nod / eyes` that look at a point. Share 0.6 normally; 0.3 when the face must stay visible to the camera.
+- `gesture(t, speaking, seed, energy, stress)`: the small nods and brow lifts of someone talking (or, at 0.25,
+  listening). With a recorded voice pass `stress(t, who)` from `timeline.ts`: the nods land on the loud syllables.
+- `add(...poses)` sums layers. `twos(t)` holds each pose for 2 frames: act the puppet on it, never the camera. That is the stop-motion look.
+- `spring(t, response, bounce)` and `EASE.arrive / leave / move / snap / even` for props and cameras.
+- Old way still works: `keys(t, [[sec, value], ...])` per number and `blinkAt`. Use it for arms that must hit marks (`reach` in an ad).
+
+## Looking before rendering
+- `npm run sheet -- --auto` one frame per shot on one sheet. `npm run sheet -- close+0.5 2.5s 96` any times:
+  a frame number, seconds (`2.5s`), or a cut's name from `story.ts` with `+s/-s`. `--pairs` adds the frame 0.2 s
+  before and after each (to judge a cut or a move). `--full` keeps full-size PNGs. One bundle and one browser
+  for the whole sheet; unchanged sources skip the bundle.
+- Stills and drafts take `samples` (exposures per frame: the real cost, 6 is about 3x faster than 24) and `res`
+  (`0.5` = a quarter of the pixels; a small extra saving). Defaults: sheet 12 / 0.5, `npm run draft` 6 / 0.5.
+  Judge framing, acting and timing there; judge focus, grain and skin only at full size
+  (`--full --samples 24` on two or three frames).
+- What costs time: building the world (seconds per person, so `once`), the first frame of every shot (shaders),
+  then every lamp's shadow on every exposure. Fewer shadow-casting lamps and fewer separate objects render faster
+  than fewer pixels.
+- More than one film rendering on the machine: put `python3 <skill>/scripts/gpu.py` in front of the render.
+
 ## Other creatures and soft shapes
 ```ts
 const rig = new Rig({ body: { at: [0,.3,0] }, head: { at: [0,.5,.2], parent: "body" } });
@@ -55,7 +91,7 @@ Lumps melt together (`blend` metres), `to` makes a limb, `cut: true` presses in 
 `falling(n, mat, { center, size }, { size, speed, wind })` then `.fall(t, cameraPos)` in update.
 Materials: `MAT.skin clay wool felt wood paint metal rust stone plaster paper snow glass light` `(color, { second, mottle,
 rough, bump, size, settle })`.
-Motion: `keys(t, [[sec, value], ...])` · `drift` / `gust` living noise · `settle(t, hz, damping)` · `ring` · `dropTo`.
+Motion: `spring(t, response, bounce)` · `EASE.*` · `keys(t, [[sec, value], ...])` · `drift` / `gust` living noise · `settle(t, hz, damping)` · `ring` · `dropTo`.
 Fonts: `npm i @fontsource/<name>`, import its css, `face("Name", 400)`.
 
 ## Props with Sculta (optional)
@@ -78,3 +114,6 @@ materials. It is z-up and nose to +x there; +x stays +x here. Use it for hard th
 | A coloured light goes pink or white | less power; let it fall on darker things |
 | Render crashes or stalls | `Config.setConcurrency(1)`; on Linux without a GPU use `swangle` |
 | Face reads wrong | lids and brows first (see directing.md → Act) |
+| Acting looks floaty or robotic | it is on `keys`: move it to `perform` cues, and act on `twos(t)` |
+| The sheet shows an old picture | `npm run sheet -- --fresh ...` |
+| A sound is early or late after a recut | give its `at` a cut name (`"close+0.2"`), run `npm run sheet -- --marks`, mix again |

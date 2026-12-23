@@ -5,9 +5,10 @@
   "description": "A narrated 2D story film drawn entirely in code (Remotion). Made with the story-animator skill.",
   "scripts": {
     "studio": "remotion studio src/index.ts",
-    "still": "remotion still src/index.ts Film",
-    "render": "remotion render src/index.ts Film out/film.mp4 --codec h264 --pixel-format yuv420p --crf 18",
-    "typecheck": "tsc --noEmit -p ."
+    "typecheck": "tsc --noEmit -p .",
+    "sheet": "bash \"${npm_package_config_skills:?first run: npm pkg set config.skills=<the folder that holds story-animator>}/story-animator/scripts/contact_sheet.sh\"",
+    "draft": "if [ -f render_all.sh ]; then ./render_all.sh --draft; else remotion render src/index.ts Film out/draft.mp4 --scale=0.3333333333333333 --crf 30 --jpeg-quality 70 --log=error && echo '-> out/draft.mp4 (for review only)'; fi",
+    "render": "if [ -f render_all.sh ]; then ./render_all.sh; else remotion render src/index.ts Film out/film.mp4 --codec h264 --pixel-format yuv420p --crf 18; fi"
   },
   "dependencies": {
     "@remotion/cli": "4.0.534",

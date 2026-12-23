@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useRef } from "react";
-import { continueRender, delayRender, getInputProps, getRemotionEnvironment, useCurrentFrame, useVideoConfig } from "remotion";
+import { cancelRender, continueRender, delayRender, getInputProps, getRemotionEnvironment, useCurrentFrame, useVideoConfig } from "remotion";
 import * as THREE from "three";
 import type { Lens } from "./camera";
 import { Look, LOOKS } from "./look";
@@ -346,10 +346,25 @@ class FilmCamera {
     R.getContext().finish();
   }
   dispose() {
+    // hand the world back as it was found, so the next shot can film the SAME world without building it again
+    const { scene } = this.stage;
+    for (const { l, base } of this.lights) l.position.copy(base);
+    scene.traverse((o) => { const sh = (o as THREE.SpotLight).shadow; if ((o as THREE.Light).isLight && sh?.map) { sh.map.dispose(); sh.map = null; } });
+    scene.remove(this.skyLight, this.skyLight.target, this.bounce, this.air);
+    (scene.background as THREE.Texture | null)?.dispose(); (scene.environment as THREE.Texture | null)?.dispose();
+    scene.background = scene.environment = null;
     this.renderer.dispose();
     this.renderer.forceContextLoss();
   }
 }
+
+/** Build the world ONCE per page and let every shot film it: `const set = once(world)`, then in each shot
+ *  `{ ...(await set()), lens }`. A person takes seconds to sculpt; twelve shots that each call `world()` pay
+ *  that twelve times. A shot may still change `sky.center / radius`, `look` and `update` on its own copy. */
+export const once = <T,>(make: () => Promise<T> | T) => {
+  let p: Promise<T> | undefined;
+  return () => (p ??= Promise.resolve(make()));
+};
 
 // One shot. Put it in a <Sequence>; `start` is where in the shot's own time it begins (seconds), so two
 // shots of the same action can be cut together in continuity.
@@ -360,20 +375,25 @@ export const Shot: React.FC<{ build: Build; look?: Look; start?: number; samples
   const cam = useRef<FilmCamera | null>(null);
   const latest = useRef(0);
   latest.current = frame;
-  const n = (stage: Stage) => (getInputProps().samples as number | undefined) ?? (getRemotionEnvironment().isRendering ? samples ?? stage.samples ?? 24 : 6);
+  const props = getInputProps() as { samples?: number; res?: number };
+  // Drafts and stills: --props '{"samples":6}' takes a quarter of the exposures (about 3x faster: this is the real
+  // saving). `res: 0.5` also draws a quarter of the pixels; that helps little by itself, because shadows and the
+  // scene's draw calls cost the same at any size. Framing and timing are exactly the final ones either way.
+  const res = Math.max(0.2, Math.min(1, props.res ?? 1)), bw = Math.round((width * res) / 2) * 2, bh = Math.round((height * res) / 2) * 2;
+  const n = (stage: Stage) => props.samples ?? (getRemotionEnvironment().isRendering ? samples ?? stage.samples ?? 24 : 6);
   const draw = (f: number) => cam.current?.shoot(start + (f / fps) * speed, fps / speed, n(cam.current.stage), f, { ...look, ...cam.current.stage.look, exposure: look.exposure + (cam.current.stage.look?.exposure ?? 0) });
   useLayoutEffect(() => {
     const h = delayRender("Building the set");
     let gone = false;
     Promise.resolve(build()).then((stage) => {
       if (!gone && canvas.current) {
-        cam.current = new FilmCamera(canvas.current, width, height, stage);
+        cam.current = new FilmCamera(canvas.current, bw, bh, stage);
         draw(latest.current);
       }
       continueRender(h);
-    }).catch((e) => { console.error(e); throw e; });
+    }).catch((e) => cancelRender(e)); // a mistake in world.ts stops the render at once, with its message
     return () => { gone = true; cam.current?.dispose(); cam.current = null; };
   }, []);
   useLayoutEffect(() => { draw(frame); }, [frame]);
-  return <canvas ref={canvas} width={width} height={height} style={{ position: "absolute", inset: 0, width, height }} />;
+  return <canvas ref={canvas} width={bw} height={bh} style={{ position: "absolute", inset: 0, width, height }} />;
 };

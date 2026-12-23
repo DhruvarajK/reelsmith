@@ -5,8 +5,8 @@ Usage (inside the project):   python3 foley.py sound.json      (--list shows eve
 
 sound.json
 {
-  "seconds": 27.2,
-  "cues": [                                  # every time is in seconds of the finished film
+  "seconds": 27.2,                           # leave out when the project has a voice timeline or marks: "end" is used
+  "cues": [                                  # times: seconds of the finished film, or time words (see below)
     {"s": "wind",  "at": 0, "for": 24, "db": -20, "in": 2, "out": 3},
     {"s": "pass",  "at": 8.0, "for": 4, "db": -8, "pan": [0.9, -0.9]},   # moves right to left
     {"s": "clink", "at": 9.6, "db": -22, "pan": 0.2, "room": 0.2},
@@ -18,6 +18,9 @@ Beds (loop for any length): wind gust room night rain sea fire crowd hum engine 
 Events: pass brake reverse step snowstep clink creak door thump impact rise braam tick cloth breath
 Notes:  {"s": "note", "hz": 220, "for": 4} a felt piano-like tone; {"s": "pad", "hz": 110, "for": 8} a slow string-like one.
 The mix is levelled to -16 LUFS with peaks under -1 dB, leaving quiet parts quiet.
+Time words, so no time is typed twice: "at": "slam", "to": "card-0.2" ("to" sets the length). They are the voiced lines
+(<line>, <line>.e), the beats in beats.json, "start", "end", and any mark in out/marks.json, each with +s/-s.
+"voice_db": -3 at the top adds public/audio/narration.wav where the film's clock puts it.
 Only needs ffmpeg. Nothing is downloaded, so there is nothing to license.
 """
 import json, os, re, subprocess, sys, tempfile
@@ -76,10 +79,55 @@ S = {
 }
 
 
+# ── extra sounds for the Elevator 360 films ──
+S.update({
+    "ring": ev("0.5*(sin(2*PI*1180*t)+0.7*sin(2*PI*1480*t))*(0.5+0.5*sin(2*PI*22*t))*lt(mod(t,1.5),0.75)*(1-0.6*mod(t,1.5))", 1.4, "highpass=f=500"),
+    "buzz": ev("tanh(3*sin(2*PI*152*t))*0.6*(0.7+0.3*sin(2*PI*31*t))*lt(mod(t,1.2),0.62)", 1.1, "lowpass=f=1100"),
+    "alarm": ev("0.5*sin(2*PI*(520+120*gt(mod(t,1),0.5))*t)+0.12*sin(2*PI*(1560+360*gt(mod(t,1),0.5))*t)", 3, "lowpass=f=2600"),
+    "beep": ev("0.6*sin(2*PI*1870*t)*min(1,t*300)*lt(t,0.09)", 0.14),
+    "ding": ev("(0.5*sin(2*PI*1318*t)+0.3*sin(2*PI*1975*t)+0.12*sin(2*PI*2637*t))*exp(-t*3.2)*min(1,t*300)", 1.6),
+    "liftding": ev("(0.6*sin(2*PI*784*t)+0.25*sin(2*PI*1568*t))*exp(-t*2.1)*min(1,t*200)", 2.2),
+    "click": ev("(0.6*(random(0)-0.5)*exp(-t*260)+0.5*sin(2*PI*1700*t)*exp(-t*190))", 0.08),
+    "static": bed("white", "highpass=f=900,lowpass=f=5200,volume='0.35+0.65*abs(sin(t*13.1)*sin(t*37.3))':eval=frame"),
+    "heart": ev("sin(2*PI*52*t)*(exp(-pow((mod(t,0.86)-0.07)*22,2))+0.7*exp(-pow((mod(t,0.86)-0.3)*22,2)))", 4, "lowpass=f=160"),
+    "drone": ev("0.4*sin(2*PI*41*t)+0.3*sin(2*PI*41.6*t+0.6*sin(2*PI*0.13*t))+0.2*sin(2*PI*61.7*t)+0.08*sin(2*PI*123.1*t)", 8, "lowpass=f=420"),
+    "stab": ev("tanh(3*(sin(2*PI*987*t)+sin(2*PI*1046*t)+0.8*sin(2*PI*1108*t)+0.5*sin(2*PI*494*t)))*0.4*exp(-t*2.6)*min(1,t*400)", 1.6, "highpass=f=300,lowpass=f=5200"),
+    "paper": nz("white", 0.45, "highpass=f=1400,lowpass=f=8500,volume='abs(sin(t*61)*sin(t*23))':eval=frame"),
+    "papers": bed("white", "highpass=f=700,lowpass=f=6500,volume='0.3+0.7*abs(sin(t*47)*sin(t*19.3))':eval=frame"),
+    "rumble": bed("brown", "lowpass=f=130,volume='0.6+0.4*sin(t*7.7)*sin(t*3.1)':eval=frame"),
+    "roll": bed("brown", "highpass=f=45,lowpass=f=420,volume='0.45+0.55*pow(abs(sin(t*8.6)),2)':eval=frame"),
+    "whoosh": lambda d, c: f"{N}pink:d=0.7:seed=9,highpass=f=350,lowpass=f=4200,volume='exp(-pow((t-0.3)*7,2))':eval=frame,aformat=channel_layouts=stereo",
+    "cheer": bed("pink", "highpass=f=500,lowpass=f=3400,equalizer=f=1300:t=q:w=0.9:g=9,tremolo=f=9:d=0.45,volume='0.6+0.4*sin(t*5.1)':eval=frame"),
+    "clap": ev("(random(0)-0.5)*(exp(-mod(t,0.171)*70)+0.8*exp(-mod(t+0.06,0.213)*75)+0.7*exp(-mod(t+0.11,0.187)*70))", 3, "highpass=f=700,lowpass=f=5200"),
+    "motor": ev("0.4*sin(2*PI*(60+26*min(1,t/1.2))*t)+0.15*sin(2*PI*(180+78*min(1,t/1.2))*t)+0.08*(random(0)-0.5)", 3, "lowpass=f=900"),
+    "bass": lambda d, c: (lambda f, l: f"aevalsrc='(sin(2*PI*{f}*t)+0.35*sin(2*PI*{2*f}*t)+0.12*sin(2*PI*{3*f}*t))*exp(-t*{2.4/l})*min(1,t*120)':s=48000:d={l},lowpass=f=700,aformat=channel_layouts=stereo")(float(c.get("hz", 55)), float(c.get("for", 1))),
+    "brass": lambda d, c: (lambda f, l: f"aevalsrc='0.3*tanh(2.2*(sin(2*PI*{f}*t)+0.6*sin(2*PI*{2*f}*t+0.3)+0.45*sin(2*PI*{3*f}*t)+0.3*sin(2*PI*{4.01*f}*t)))*min(1,t*14)*min(1,({l}-t)*5)':s=48000:d={l},lowpass=f={f*7},aformat=channel_layouts=stereo")(float(c.get("hz", 220)), float(c.get("for", 1.2))),
+    "string": lambda d, c: (lambda f, l: f"aevalsrc='0.2*(sin(2*PI*{f}*t+0.5*sin(2*PI*5.6*t))+0.5*sin(2*PI*{2*f}*t)+0.33*sin(2*PI*{3*f}*t)+0.2*sin(2*PI*{4*f}*t))*(0.55+0.45*pow(sin(PI*{c.get('trem', 0)}*t),2))*min(1,t*6)*min(1,({l}-t)*4)':s=48000:d={l},lowpass=f={min(6000, f*8)},aformat=channel_layouts=stereo")(float(c.get("hz", 220)), float(c.get("for", 2))),
+})
+
+
 def run(graph_or_args, out):
     p = subprocess.run(["ffmpeg", "-v", "error", "-y", *graph_or_args, out], capture_output=True, text=True)
     if p.returncode:
         sys.exit(f"ffmpeg failed for {out}:\n{p.stderr[-1500:]}")
+
+
+VOICE = next((f for f in ("public/audio/narration.wav", "public/audio/narration.mp3") if os.path.exists(f)), "")
+
+
+def clock():
+    """Every time word of this project, in seconds: voiced lines and beats (src/timeline.json + beats.json) and the
+    marks a film publishes (out/marks.json, written by `stills.mjs --marks`)."""
+    T = {"start": 0.0}
+    if os.path.exists("out/marks.json"):
+        T.update(json.load(open("out/marks.json"))["marks"])
+    if os.path.exists("src/timeline.json") and os.path.exists("beats.json"):
+        tl, B = json.load(open("src/timeline.json")), json.load(open("beats.json"))
+        rows, off = tl.get("main") or next(iter(tl.values())), B.get("voice_start_s", 0.1)
+        for r in rows: T[r["k"]] = off + r["s"]; T[r["k"] + ".e"] = off + r["e"]
+        T["voice"] = off; T["end"] = off + rows[-1]["e"] + B.get("tail_s", 3)
+        T.update({k: v for k, v in B.get("beats", {}).items() if isinstance(v, (str, int, float))})
+    return T
 
 
 def main():
@@ -88,9 +136,25 @@ def main():
     if sys.argv[1] == "--list":
         print(" ".join(S)); return
     plan = json.load(open(sys.argv[1]))
-    total, tmp = float(plan["seconds"]), tempfile.mkdtemp()
+    T = clock()
+    def at(x, d=0):
+        if isinstance(x, (int, float)): return float(x)
+        m = re.match(r"^([A-Za-z0-9_]+(?:\.[A-Za-z]+)?)([+-]\d*\.?\d+)?$", x.strip())
+        if not m or d > 9: sys.exit(f"Bad time '{x}'")
+        if m.group(1) not in T: sys.exit(f"Unknown time '{x}'. Known: {' '.join(sorted(T, key=T.get))}" + ("" if T else "  (no voice timeline or out/marks.json here: use seconds)"))
+        v = T[m.group(1)]
+        return (at(v, d + 1) if isinstance(v, str) else v) + float(m.group(2) or 0)
+    total, tmp = float(plan["seconds"]) if "seconds" in plan else at("end"), tempfile.mkdtemp()
+    cues = []
+    for c in plan["cues"]:
+        c = dict(c); c["at"] = max(0, at(c["at"]))
+        if "to" in c: c["for"] = max(0.05, at(c.pop("to")) - c["at"])
+        if c["at"] < total: cues.append(c)
+    if "voice_db" in plan:  # the narration, where the film's clock puts it
+        if VOICE: cues.append({"file": VOICE, "at": T.get("voice", 0), "db": plan["voice_db"]})
+        else: print("NOTE: sound.json asks for the voice (voice_db) but public/audio/narration.wav is not there yet: mixed without it.")
     files = []
-    for i, c in enumerate(plan["cues"]):
+    for i, c in enumerate(cues):
         f = os.path.join(tmp, f"{i}.wav")
         if "file" in c:
             run(["-i", c["file"], "-ar", str(SR), "-ac", "2"], f)
@@ -118,7 +182,7 @@ def main():
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     args = sum((["-i", f] for f, _ in files), [])
     g = ";".join(f"[{i}]{ch}[c{i}]" for i, (_, ch) in enumerate(files))
-    g += ";" + "".join(f"[c{i}]" for i in range(len(files))) + f"amix=inputs={len(files)}:normalize=0:duration=longest,apad,atrim=0:{total},highpass=f=28[m]"
+    g += f";aevalsrc=0|0:s={SR}:d={total}[z];" + "".join(f"[c{i}]" for i in range(len(files))) + f"[z]amix=inputs={len(files) + 1}:normalize=0:duration=longest,atrim=0:{total},highpass=f=28[m]"
     raw = os.path.join(tmp, "raw.wav")
     run([*args, "-filter_complex", g, "-map", "[m]", "-ar", str(SR), "-c:a", "pcm_f32le"], raw)
 

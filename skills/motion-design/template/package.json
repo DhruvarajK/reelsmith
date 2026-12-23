@@ -5,9 +5,13 @@
   "description": "A motion design piece built in code (Remotion). Made with the motion-design skill.",
   "scripts": {
     "studio": "remotion studio src/index.ts",
+    "typecheck": "tsc --noEmit -p .",
+    "sheet": "node \"${npm_package_config_skills:?first run: npm pkg set config.skills=<the folder that holds motion-design>}/cinematic-film/scripts/stills.mjs\" --auto --cols 6",
+    "marks": "node \"${npm_package_config_skills:?first run: npm pkg set config.skills=<the folder that holds motion-design>}/cinematic-film/scripts/stills.mjs\" --marks",
     "still": "remotion still src/index.ts Film",
+    "draft": "remotion render src/index.ts Film out/draft.mp4 --scale=0.5 --jpeg-quality=70 --crf 28",
     "render": "remotion render src/index.ts Film out/film.mp4 --codec h264 --pixel-format yuv420p --crf 15",
-    "typecheck": "tsc --noEmit -p ."
+    "sound": "python3 \"${npm_package_config_skills:?first run: npm pkg set config.skills=<the folder that holds motion-design>}/cinematic-film/scripts/foley.py\" sound.json"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "5.3.1",
@@ -16,5 +20,8 @@
     "react-dom": "19.1.0",
     "remotion": "4.0.534"
   },
-  "devDependencies": { "@types/react": "19.1.8", "typescript": "5.8.3" }
+  "devDependencies": {
+    "@types/react": "19.1.8",
+    "typescript": "5.8.3"
+  }
 }

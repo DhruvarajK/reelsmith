@@ -17,14 +17,15 @@ export type LensKey = { t: number; ease?: (t: number) => number } & Partial<Lens
 // changes. Hold still by simply not writing a second key: most shots in real films do not move.
 export const operate = (t: number, ks: [LensKey & Lens, ...LensKey[]]): Required<Lens> => {
   const full: (Required<Lens> & { t: number; ease: (t: number) => number })[] = [];
-  let prev: Required<Lens> | null = null;
+  let prev: Required<Lens> | null = null, own = false; // own = the focus was stated, so it does not follow `look`
   for (const k of ks) {
     const look: V3 = k.look ?? prev!.look;
     const cur: Required<Lens> = {
       pos: k.pos ?? prev!.pos, look, mm: k.mm ?? prev!.mm,
-      focus: k.focus ?? (prev && !k.look ? prev.focus : look),
+      focus: k.focus ?? (prev && (own || !k.look) ? prev.focus : look),
       fstop: k.fstop ?? prev?.fstop ?? 2.8, roll: k.roll ?? prev?.roll ?? 0,
     };
+    if (k.focus !== undefined) own = true;
     full.push({ ...cur, t: k.t, ease: k.ease ?? smoother });
     prev = cur;
   }
@@ -33,7 +34,9 @@ export const operate = (t: number, ks: [LensKey & Lens, ...LensKey[]]): Required
     const a = full[i - 1], b = full[i];
     if (t > b.t) continue;
     const u = b.ease(ramp(t, a.t, b.t));
-    const focus = Array.isArray(a.focus) && Array.isArray(b.focus) ? mix3(a.focus, b.focus, u) : typeof a.focus === "number" && typeof b.focus === "number" ? lerp(a.focus, b.focus, u) : u < 0.5 ? a.focus : b.focus;
+    // a point and a distance are mixed as distances, so a rack focus between them is smooth too
+    const far = (f: V3 | number, p: V3) => (typeof f === "number" ? f : Math.hypot(f[0] - p[0], f[1] - p[1], f[2] - p[2]));
+    const focus = Array.isArray(a.focus) && Array.isArray(b.focus) ? mix3(a.focus, b.focus, u) : lerp(far(a.focus, a.pos), far(b.focus, b.pos), u);
     return { pos: mix3(a.pos, b.pos, u), look: mix3(a.look, b.look, u), mm: Math.exp(lerp(Math.log(a.mm), Math.log(b.mm), u)), focus, fstop: lerp(a.fstop, b.fstop, u), roll: lerp(a.roll, b.roll, u) };
   }
   return full[full.length - 1];

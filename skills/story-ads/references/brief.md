@@ -23,15 +23,19 @@ problem do you solve?" Ask "can you give me an example?" when an answer is abstr
 6. **The offer and the ONE action:** e.g. "Start free, no card", "20% off the first month", "Book a
    demo", "Download the app". The link or handle, and any terms.
 7. **Platform and shape:** Reels / TikTok / Shorts 9:16 (default), feed 4:5, 1:1, or YouTube 16:9.
-   Length (default 30 s). Paid ad or organic post?
+   Length (default 30 s; in-feed ads work best at 21–34 s). Paid ad or organic post?
 8. **Brand:** colours (hex), logo (an SVG file if they have one; otherwise we draw a wordmark), a
    product image or app screenshots they own, the voice (3 words + one example line), words to avoid,
    and **where humour is NOT allowed** (e.g. no jokes about billing errors, health, loss).
+   **What makes the brand recognisable without its logo** (a colour, the product's shape, a mascot)?
+   That thing is in the scene in the first 5 seconds.
 9. **Narration:** language and accent (Sarvam covers English (India) and 10 Indian languages), a voice
    feel (warm storyteller, deadpan, energetic), and whether a mascot or character already exists.
+10. **Who approves it, and what did they reject before?** The hooks reel goes to that person first.
+    If they have turned down an opening ("too slow", "it explains too much"), write their words down.
 
 Defaults if they say "go": 9:16, 30 s, paid + organic, warm deadpan storyteller in English, the brand's
-colours or a friendly teal/yellow, a drawn wordmark, three hook variants.
+colours or a friendly teal/yellow, a drawn wordmark, three hook variants that open at the peak.
 
 ## The product-marketing file
 Save as `.agents/product-marketing.md`:
@@ -63,9 +67,13 @@ Save as `.agents/product-marketing.md`:
 ## Brand
 - Colours: primary #, ink #, accent #
 - Logo file:
+- Recognisable without the logo by:
 - Voice (3 attributes, each with "means / doesn't mean"):
 - Words we use / avoid:
 - No-joke zones:
+## Approval
+- Who signs off the hooks reel:
+- Openings they rejected, in their words:
 ## Learnings (from past ads)
 - (date) what we tested, what won, the numbers, the sample size
 ```
