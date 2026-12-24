@@ -14,7 +14,7 @@ import { Type } from "./kit/type";
 // box the area that is safe to read in, at("3.land") the frame of a mark.
 export type Over = { f: number; scene: number; sf: number; W: number; H: number; box: Box; at: (mark: string) => number };
 const { AUDIO, FPS, SCENES, STYLE } = board, more = board as { BPM?: number; SNAP?: boolean; OVER?: React.FC<Over>; CAPTIONS?: Word[] };
-const TL = timeline(SCENES, FPS, { bpm: more.BPM, snap: more.SNAP });
+const TL = timeline(SCENES, FPS, { bpm: more.BPM, snap: more.SNAP, energy: STYLE.energy ?? "sharp" });
 
 export const Film: React.FC<{ marks?: Record<string, number> }> = ({ marks = {} }) => {
   const f = useCurrentFrame(), { width: W, height: H } = useVideoConfig();

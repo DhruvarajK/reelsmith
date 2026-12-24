@@ -18,7 +18,7 @@ export const KIND_NAMES = [...Object.keys(KINDS), "own"];
 export type Timed = Slot & { land: number; settled: number; ev: Record<string, number> };
 let memo: { key: unknown[]; v: Timed[] } | null = null;
 export const timeline = (scenes: Scene[], fps: number, opt: Opt = {}): Timed[] => {
-  const key = [scenes, fps, opt.bpm, opt.snap];
+  const key = [scenes, fps, opt.bpm, opt.snap, opt.energy];
   if (memo && memo.key.every((x, i) => x === key[i])) return memo.v;
   const v = slots(scenes, fps, opt).map((o): Timed => {
     const w: When = o.s.kind === "own" ? { land: DUR.m, settled: DUR.l } : KINDS[o.s.kind]?.[1](o.s, { end: o.end, out: o.out, fps }) ?? { land: 0, settled: 0 };

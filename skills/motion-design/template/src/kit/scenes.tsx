@@ -1,8 +1,8 @@
 import React, { useMemo } from "react";
 import { C, ex, fmt, head, Head, media, mid, P, Sc, sub, When, widest } from "./base";
-import { Drift } from "./parts";
+import { Drift, mix } from "./parts";
 import type { Style } from "./plan";
-import { bezier, DUR, EASE, fr, lerp, ramp, rest, stagger, track } from "./time";
+import { bezier, DUR, EASE, fr, lerp, over, ramp, rest, stagger, track } from "./time";
 import { css, digitBox, fit, fitCount, ink, letters, Lines, Masked, Odometer, Rise, widthOf, wrap } from "./type";
 
 export type { Scene, Style } from "./plan";
@@ -100,7 +100,7 @@ const Count: React.FC<P<"count">> = ({ s, st, f, W, H, m, end, out, fps }) => {
       </div>
       <div>
         <div style={{ overflow: "hidden", height: bx.h * size, margin: `0 ${-size * 0.1}px ${-size * 0.22}px`, padding: `0 ${size * 0.1}px ${size * 0.22}px`, boxSizing: "content-box" }}>
-          <div style={{ transform: `translateY(${gone(f, out) * 150}%)` }}><Odometer value={val(f)} speed={val(f + 0.5) - val(f - 0.5)} digits={digits} {...o} face={st.display} size={size} color={hit > 0 ? `color-mix(in srgb, ${st.accent} ${hit * 100}%, ${st.ink})` : undefined} /></div>
+          <div style={{ transform: `translateY(${gone(f, out) * 150}%)` }}><Odometer value={val(f)} speed={val(f + 0.5) - val(f - 0.5)} digits={digits} {...o} face={st.display} size={size} color={hit > 0 ? mix(st.ink, st.accent, hit) : undefined} /></div>
         </div>
         {s.note && <div style={{ marginTop: Math.max(H * 0.035, size * (last > 999 ? 0.24 : 0.04)) }}><Lines f={f} at={fr(12)} out={ex(out)} text={s.note} face={st.text} size={Math.min(W, H) * 0.032} width={W - 2 * m} max={3} /></div>}
       </div>
@@ -152,7 +152,8 @@ const Strip: React.FC<P<"strip">> = ({ s, st, f, W, H, m, end, out }) => {
 };
 
 // Ranked bars: names first, then the bars, then each value as its bar lands. One bar in colour: the point.
-export const barsW = (s: Sc<"bars">): When & { g: number; d: number; at: number } => { const g = stagger(s.items.length), d = fr(24), at = fr(12), last = at + (s.items.length - 1) * g; return { g, d, at, land: Math.round(last + rest(EASE.arrive, d)), settled: Math.round(last + rest(EASE.arrive, d) + fr(12)) }; };
+// A bar is a shape: in a playful or hype piece it overshoots, its value rides it, and the longest still fits.
+export const barsW = (s: Sc<"bars">): When & { g: number; d: number; at: number } => { const g = stagger(s.items.length), d = fr(24), at = fr(12), last = at + (s.items.length - 1) * g; return { g, d, at, land: Math.round(last + rest(EASE.shape, d)), settled: Math.round(last + rest(EASE.shape, d) + fr(12)) }; };
 const Bars: React.FC<P<"bars">> = ({ s, st, f, W, H, m, end, out }) => {
   const k = barsW(s), n = s.items.length, hot = s.hot ?? 0, w = W - 2 * m, show = fmt(s.items.map((x) => x.value)), max = Math.max(...s.items.map((i) => i.value), 1e-9);
   const L = useMemo(() => {
@@ -168,10 +169,10 @@ const Bars: React.FC<P<"bars">> = ({ s, st, f, W, H, m, end, out }) => {
       <div style={{ position: "absolute", left: m, top: m }}><Head f={f} out={ex(out)} text={s.title} face={st.display} width={w} size={H * 0.12} /></div>
       <div style={{ position: "absolute", left: m, bottom: m, width: w }}>
         <Drift f={f} end={end} origin="0% 100%" style={{ height: "auto" }}>
-          {s.items.map((it, i) => { const at = k.at + i * k.g, a = EASE.arrive(ramp(f, at, at + k.d)) * (1 - gone(f, out, i * 0.5)), on = at + rest(EASE.arrive, k.d) - fr(2); return (
+          {s.items.map((it, i) => { const at = k.at + i * k.g, a = EASE.shape(ramp(f, at, at + k.d)) * (1 - gone(f, out, i * 0.5)), on = at + rest(EASE.shape, k.d) - fr(2); return (
             <div key={i} style={{ height: L.rh, display: "flex", alignItems: "center", flexWrap: L.tall ? "wrap" : undefined, alignContent: "center", rowGap: L.fs * 0.35 }}>
               <div style={{ width: L.tall ? "100%" : L.lw, height: L.fs * 1.1, display: "flex", alignItems: "center" }}><Rise f={f} at={fr(5) + i * k.g} out={ex(out)} text={it.name} face={st.text} size={Math.min(L.fs, fit([it.name], st.text, L.tall ? w : L.lw))} by="line" dur={fr(14)} /></div>
-              <div style={{ width: (L.room * it.value * a) / max, height: L.tall ? L.rh * 0.36 : L.rh * 0.7, background: i === hot ? st.accent : st.second ?? st.ink }} />
+              <div style={{ width: (L.room * it.value * a) / (max * over()), height: L.tall ? L.rh * 0.36 : L.rh * 0.7, background: i === hot ? st.accent : st.second ?? st.ink }} />
               <div style={{ marginLeft: L.fs * 0.5, color: i === hot ? st.accent : undefined, fontVariantNumeric: "tabular-nums" }}><Rise f={f} at={on} out={ex(out)} text={`${show(it.value)}${s.unit ?? ""}`} face={st.display} size={L.fs * 1.15} by="line" dur={fr(14)} optical={false} /></div>
             </div>); })}
         </Drift>

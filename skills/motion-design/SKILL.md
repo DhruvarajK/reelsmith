@@ -22,7 +22,7 @@ Give each scene 1.5 s plus 0.3 s a word: it arrives, is read, and leaves. Show t
 ## Step 2: Design it from the subject (`references/design.md`)
 Decide four things and tell the user in four lines: the **ground** and colours, the **typeface** and its one
 special behaviour, the **one idea** (a shape or movement taken from the subject and used all the way
-through), and the **tempo**. If the same answers would suit a different subject, they are wrong.
+through), and the **tempo** with its `energy`. If the same answers would suit a different subject, they are wrong.
 
 ## Step 3: Set up
 Copy `template/` to `./<name>/`, `npm install`, `npm pkg set config.skills="<the folder that holds the skills>"`
@@ -57,7 +57,7 @@ when the board exports `BPM`, or `until`: the film time it ends, for a voice), a
 Units: `demo.at`, caption `s` and `e`, and `marks` are seconds from the scene's start; `clip.from` is frames;
 `x`, `y` run 0-1 across the screenshot. `hot` is words (case matters) in `say`, `title`, `quote`, but an index
 from 0 in `bars`, `strip`. Files are paths inside `public/`. A demo step's `image` swaps the screenshot. `STYLE`
-also takes `hot: "ink" | "bar" | "under"` and `reveal: "rise" | "track"`. The board may export `BPM`, `SNAP = true`
+also takes `hot: "ink" | "bar" | "under"`, `reveal: "rise" | "track"` and `energy: "calm" | "sharp" | "playful" | "hype"`. The board may export `BPM`, `SNAP = true`
 (scenes round to whole beats), `CAPTIONS` (words on the film's clock, over everything) and `OVER` (one layer
 above every scene: `({ f, scene, sf, W, H, box, at }) => ...`, where `at("3.land")` is a frame).
 
@@ -65,7 +65,7 @@ above every scene: `({ f, scene, sf, W, H, box, at }) => ...`, where `at("3.land
 opens into the film). Without it, it is a template, and people can tell. Write it in the board. `f` is 0 when its
 content starts, `box` is where it is safe to read, and every part given `out` leaves on time:
 ```tsx
-import { Draw, Own, Rise } from "./kit"; // also Wipe, Stagger, Drift, Highlight, Lines, Odometer, EASE, DUR, dur, spring, track, fit
+import { Draw, Own, Rise } from "./kit"; // also Wipe, Stagger, Drift, Follow, Highlight, Lines, Odometer, EASE, DUR, dur, landed, mix, spring, track, fit
 const Route: React.FC<Own> = ({ f, style, box, out, H }) => (
   <div style={{ position: "absolute", left: box.x, top: box.y, width: box.w, height: box.h }}>
     <svg viewBox={`0 0 ${box.w} ${box.h}`} style={{ position: "absolute", inset: 0 }}><Draw f={f} at={4} out={out} d={`M0 ${box.h * 0.7} L${box.w} ${box.h * 0.3}`} stroke={style.accent} width={10} /></svg>

@@ -1,5 +1,5 @@
 import type React from "react";
-import { fr, stage } from "./time";
+import { Energy, fr, stage } from "./time";
 import type { Face } from "./type";
 
 // The house style of ONE piece. Decide it from the subject, not from habit (references/design.md).
@@ -8,6 +8,7 @@ export type Style = {
   margin?: number; // of the short side, default 0.07 (ignored on 9:16, where the apps decide)
   hot?: "ink" | "bar" | "under"; // how a hot word is marked: accent ink (default), a bar wiped behind it, a rule drawn under it
   reveal?: "rise" | "track"; // how display lines arrive: from behind an edge (default), or tracking in
+  energy?: Energy; // calm | sharp (default) | playful | hype: every duration, stagger and curve in the kit follows it
 };
 export type Enter = "cut" | "left" | "right" | "up" | "down" | "plate";
 export type Box = { x: number; y: number; w: number; h: number };
@@ -39,7 +40,7 @@ export type Scene = Common & (
   | { kind: "own"; render: React.FC<Own> }
 );
 export type Kind = Scene["kind"];
-export type Opt = { bpm?: number; snap?: boolean };
+export type Opt = { bpm?: number; snap?: boolean; energy?: Energy };
 
 // Where things may be read, as fractions of the frame. 9:16 is what the apps leave free: their header on top,
 // the caption and buttons over the bottom 35% and down the right side. Grounds and full clips still fill the frame.
@@ -60,7 +61,7 @@ export const PUSH: Enter[] = ["left", "right", "up", "down"];
 export type Slot = { n: number; s: Scene; from: number; len: number; enter: Enter; T: number; c0: number; exit: "none" | "drop"; out: number; end: number; tail: number };
 export const XD = () => fr(11); // an exit takes about 70% of the entrance it undoes
 export const slots = (scenes: Scene[], fps: number, opt: Opt = {}): Slot[] => {
-  stage(fps);
+  stage(fps, undefined, opt.energy);
   const beat = opt.bpm ? 60 / opt.bpm : 0, out: Slot[] = [];
   let t = 0, from = 0;
   scenes.forEach((s, i) => {

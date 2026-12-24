@@ -19,10 +19,35 @@ export const EASE = {
   move: bezier(0.76, 0, 0.24, 1), // A to B inside the frame, the camera
   heavy: bezier(0.5, 0, 0.08, 1), // big plates, wipes, a whole scene pushed
   snap: bezier(0.2, 0, 0, 1), // short decisive moves: a highlight, a press, a swap
+  shape: bezier(0.16, 1, 0.3, 1), // a bar, a tile, a badge growing to its size: as `arrive`, and it overshoots a little in a playful or hype piece. Never text
   back: bezier(0.34, 1.56, 0.64, 1), // overshoot, for a dot or a badge only. Never text, never opacity
   even: (t: number) => t, // counters in use, playheads, drift, opacity, colour
 };
 export type Ease = (t: number) => number;
+
+// The energy of the whole piece, from STYLE.energy. One decision for the film, not a dial per scene: how long
+// everything takes (pace: every duration and stagger in the kit), how hard things start and stop (the curves),
+// and whether shapes overshoot (pop). `sharp` is the kit as it has always been.
+export type Energy = "calm" | "sharp" | "playful" | "hype";
+type B4 = [number, number, number, number];
+export const ENERGY: Record<Energy, { pace: number; arrive: B4; move: B4; heavy: B4; pop: number }> = {
+  calm: { pace: 1.3, arrive: [0.22, 1, 0.36, 1], move: [0.65, 0, 0.35, 1], heavy: [0.6, 0, 0.2, 1], pop: 0 }, // law, wellness, luxury, editorial
+  sharp: { pace: 1, arrive: [0.16, 1, 0.3, 1], move: [0.76, 0, 0.24, 1], heavy: [0.5, 0, 0.08, 1], pop: 0 }, // product, finance, tech
+  playful: { pace: 0.95, arrive: [0.16, 1, 0.3, 1], move: [0.76, 0, 0.24, 1], heavy: [0.5, 0, 0.08, 1], pop: 1 }, // food, kids, consumer
+  hype: { pace: 0.72, arrive: [0.12, 1, 0.2, 1], move: [0.85, 0, 0.15, 1], heavy: [0.65, 0, 0.05, 1], pop: 0.6 }, // sport, games, a launch, a sale
+};
+let PACE = 1, OVER = 1;
+export const feel = (energy: Energy = "sharp") => {
+  const k = ENERGY[energy] ?? ENERGY.sharp;
+  PACE = k.pace;
+  EASE.arrive = bezier(...k.arrive); EASE.move = bezier(...k.move); EASE.heavy = bezier(...k.heavy);
+  EASE.shape = k.pop ? bezier(0.3, 1 + 0.36 * k.pop, 0.5, 1) : EASE.arrive;
+  EASE.back = energy === "calm" ? EASE.arrive : bezier(0.34, 1.56 + 0.2 * k.pop, 0.64, 1);
+  OVER = Math.max(1, ...Array.from({ length: 101 }, (_, i) => EASE.shape(i / 100)));
+};
+// How far past 1 `EASE.shape` goes at its furthest (1 when it does not overshoot). Divide a size by it and the
+// overshoot stays inside the room the size was given.
+export const over = () => OVER;
 
 // A spring described the way a designer says it: how long it takes (response, seconds) and how much it
 // bounces (0 none: text and layout, 0.15 small things, 0.3 playful). Pure: the same frame gives the same value.
@@ -36,9 +61,9 @@ export const spring = (f: number, fps: number, response = 0.5, bounce = 0) => {
 // The board's frame rate and width. Root.tsx sets them once, so every duration below is the same in
 // seconds at 24, 30 or 60 fps.
 let RATE = 30, SPAN = 1920;
-export const stage = (fps: number, width = SPAN) => { RATE = fps; SPAN = width; };
-// fr(18) = 18 frames at 30 fps, as whole frames of this board. fx() keeps the fraction (for stagger).
-export const fx = (frames30: number) => (frames30 * RATE) / 30;
+export const stage = (fps: number, width = SPAN, energy?: Energy) => { RATE = fps; SPAN = width; if (energy !== undefined) feel(energy); };
+// fr(18) = 18 frames at 30 fps, as whole frames of this board, at the pace of its energy. fx() keeps the fraction (for stagger).
+export const fx = (frames30: number) => (frames30 * RATE * PACE) / 30;
 export const fr = (frames30: number) => Math.max(1, Math.round(fx(frames30)));
 // Durations by size of the thing: xs a dot, s a label, m a line of type, l a plate, xl the whole frame.
 export const DUR = { get xs() { return fr(6); }, get s() { return fr(10); }, get m() { return fr(16); }, get l() { return fr(24); }, get xl() { return fr(36); } };
@@ -48,6 +73,10 @@ export const dur = (px: number) => fr(6 + 30 * clamp01(Math.abs(px) / SPAN) ** 0
 export const stagger = (n: number, each = 2, total = 15) => (n > 1 ? fx(Math.min(each, total / (n - 1))) : 0);
 // The first frame at which a move looks arrived (96% there). Sound hits go here, not on the last frame.
 export const rest = (ease: Ease, frames: number) => { for (let i = 0; i <= frames; i++) if (ease(i / (frames || 1)) >= 0.96) return i; return frames; };
+
+// The frame a thing that starts at `at` looks arrived. What is attached to it (its label, value, rule) starts
+// here and settles after it: nothing attached stops on the hero's own frame.
+export const landed = (at: number, frames = DUR.m, ease: Ease = EASE.arrive) => at + rest(ease, frames);
 
 // Keyframes: [[frame, value, ease into it], ...]
 export const track = (f: number, ks: [number, number, Ease?][]) => {

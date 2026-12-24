@@ -1,7 +1,7 @@
 import { faces } from "./base";
 import { Enter, Opt, PUSH, Scene, Style } from "./plan";
 import { KIND_NAMES, timeline } from "./play";
-import { fr } from "./time";
+import { ENERGY, fr } from "./time";
 import { bare } from "./type";
 
 // Every moment of the film by name, in seconds, so nothing is typed twice. Scene 3 gives "3" (it starts),
@@ -49,6 +49,7 @@ export const check = (scenes: Scene[], style: Style, size: { width: number; heig
   if (size.width % 2 || size.height % 2) bad.push(`SIZE ${size.width}x${size.height}: both must be even numbers, or the video cannot be encoded.`);
   for (const k of ["ground", "ink", "accent"] as const) if (typeof style[k] !== "string") bad.push(`STYLE.${k} is missing.`);
   for (const k of ["display", "text"] as const) if (!style[k]?.family) bad.push(`STYLE.${k}.family is missing.`);
+  if (style.energy !== undefined && !(style.energy in ENERGY)) bad.push(`STYLE.energy '${style.energy}' is not one of ${Object.keys(ENERGY).join("|")}.`);
   let t = 0;
   (scenes ?? []).forEach((s, i) => {
     const n = `Scene ${i + 1}${s.id ? ` "${s.id}"` : ""}`, no = (m: string) => bad.push(`${n}: ${m}`), list = (x: unknown, what: string) => (Array.isArray(x) && x.length ? true : (no(`${what} is empty`), false));

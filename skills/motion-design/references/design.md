@@ -4,6 +4,7 @@
 1. **Ground and colour.** Take them from something real in the subject: its packaging, its tools, its place, its
    paperwork. One ground, one ink, one accent, at most one more. The accent appears on one thing per scene.
    Change the ground between scenes to mark a turn; do not add gradients to make a ground interesting.
+   Ground and ink carry a trace of the accent's hue: a pure grey beside a colour looks like it came from another job.
 2. **Type.** One family, used with conviction. Pick for the subject's voice: a grotesque with a width axis
    (Archivo, Roboto Flex) for machines and sport; a sharp serif for law, food, books; a mono only for actual code
    or ledgers. Install with `npm i @fontsource-variable/<name>` (or `@fontsource/<name>`, importing only the
@@ -15,6 +16,10 @@
    `own` scene, or in the board's `OVER` layer when it must stay on screen from scene to scene.
 4. **Tempo.** Uneven. Short, short, long. One scene holds still long enough to feel brave. With music, export
    `BPM` and give scenes `beats`, so every cut is on a beat (at 120 bpm a beat is half a second).
+   Set `STYLE.energy` once, from the subject, and leave the kit's timings alone: it sets every duration,
+   stagger and curve. `calm` (law, wellness, luxury: 30% slower, soft stops, nothing overshoots), `sharp` (the
+   default: product, finance, tech), `playful` (food, kids, consumer: shapes overshoot a little), `hype` (sport,
+   games, a sale: 30% faster, hard stops). One energy a piece; a calm piece needs longer scenes.
 
 ## Layout
 - Type is either big (it fills the width) or small (2-3% of the height). The middle sizes look like a web page.
@@ -23,6 +28,7 @@
 - Leave whole areas empty on purpose. Nothing crosses the margin by accident: long text shrinks to a floor,
   then wraps. `balance("a long line of words", 2)` breaks a line evenly.
 - One focal point per scene. If two things move, the second starts later and travels half as far.
+- In an `own` scene, rank everything by size, then contrast, then colour, then position. Exactly one thing is first.
 
 | Shape | Size | Where things may be read |
 |---|---|---|
@@ -41,6 +47,7 @@ Kit scenes keep to this already. An `own` scene and `OVER` are given the same ar
 | Move inside the frame, camera | `EASE.move` | 18-30 |
 | Whole plates, wipes, a pushed scene | `EASE.heavy` | 18-22 |
 | A highlight, a press, a swap | `EASE.snap` | `DUR.xs` to `DUR.s` (6-10) |
+| A bar, a tile, a plate growing to its size | `EASE.shape`: as arrive; overshoots a little when playful or hype | `DUR.m` to `DUR.l` |
 | A dot or a badge, nothing bigger | `EASE.back`, or `spring(f, fps, 0.4, 0.15)` | `DUR.s` |
 | Counters in use, playheads, drift, opacity, colour | `EASE.even` | any |
 
@@ -48,12 +55,16 @@ Kit scenes keep to this already. An `own` scene and `OVER` are given the same ar
   or `dur(px)`. They are the same in seconds at any FPS. Too long is the commoner mistake.
 - **Stagger overlaps.** At most 2 frames between things and 15 for the whole row (`stagger(n)`, `Stagger`).
   Nothing waits for the thing before it to finish.
+- **A third at most.** With three or more things on screen, no more than a third are moving at any moment.
+- **Follow-through.** The hero lands first. Its label, value or rule starts as it comes to rest (`landed(at)`)
+  and settles after it; nothing attached stops on the hero's frame. `Follow` trails a part behind its hero.
 - **One direction per piece.** Things leave the way they came. Paths do not cross.
 - **Everything that comes in goes out.** Before a hard cut the text leaves and the cut lands on an empty
   ground. The kit does this (`exit: "drop"`); in an `own` scene pass `out` to every part.
 - Things come **from** somewhere: from behind an edge, out of another object, through the side of the frame. A
   fade is what you use when you have no idea where it came from.
 - Position and scale may overshoot a little. Text, opacity and colour never do: bounce 0.
+- A colour changes through `mix(a, b, t)` (OKLab). An sRGB blend goes grey in the middle.
 - **After it lands, type is still.** Film, pictures and charts get one slow drift, scale 1 to 1.015 over the
   scene, one way (`Drift`). Nothing floats up and down while it waits.
 - **Transitions are a budget.** The hard cut, on a beat or a word, is the default. A 20 s piece has two or three

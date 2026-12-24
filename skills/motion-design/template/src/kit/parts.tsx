@@ -30,6 +30,21 @@ export const Stagger: React.FC<{ f: number; at?: number; out?: number; dur?: num
   );
 };
 
+// Follow-through. What is attached to the hero (its label, value, rule, badge) does not stop on the hero's frame.
+// Wrap it: it is not there until `lag` frames after `at` (the frame the hero starts, or `landed(at)`), then comes
+// the last `by` px from the side the hero came from and settles after the hero has. Text inside keeps its own
+// entrance (a Rise at at + lag). `shape`: a tile or a badge, with no entrance of its own: it grows out of that
+// side, and overshoots when the piece is playful or hype. Never set it on text.
+export const Follow: React.FC<{ f: number; at?: number; lag?: number; dur?: number; by?: number; from?: "left" | "right" | "top" | "bottom"; shape?: boolean; style?: React.CSSProperties; children?: React.ReactNode }> = ({ f, at = 0, lag = fr(2), dur = DUR.m, by = 24, from = "left", shape, style, children }) => {
+  const p = (shape ? EASE.shape : EASE.arrive)(ramp(f, at + lag, at + lag + dur)), k = (1 - p) * by, x = from === "left" ? -k : from === "right" ? k : 0, y = from === "top" ? -k : from === "bottom" ? k : 0;
+  const origin = from === "left" ? "0% 50%" : from === "right" ? "100% 50%" : from === "top" ? "50% 0%" : "50% 100%";
+  return <div style={{ ...style, visibility: f < at + lag ? "hidden" : undefined, transform: p === 1 ? undefined : `translate(${x}px, ${y}px)${shape ? ` scale(${p})` : ""}`, transformOrigin: origin }}>{children}</div>;
+};
+
+// Between two colours, through OKLab: the middle keeps its strength instead of going grey (sRGB), and the hue
+// does not swing on the way (OKLCH, when one end is nearly neutral). t 0 is `a`, 1 is `b`.
+export const mix = (a: string, b: string, t: number) => (t <= 0 ? a : t >= 1 ? b : `color-mix(in oklab, ${b} ${Math.round(t * 1000) / 10}%, ${a})`);
+
 // Life during a hold: one slow move in one direction, never back. For pictures, film, plates and charts.
 // Type stays still.
 export const Drift: React.FC<{ f: number; end: number; by?: number; origin?: string; style?: React.CSSProperties; children: React.ReactNode }> = ({ f, end, by = 0.015, origin = "50% 50%", style, children }) => (
